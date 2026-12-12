@@ -7,6 +7,7 @@ import { Magnetic } from "@/components/motion/Magnetic";
 import { FullscreenMenu } from "@/components/navigation/FullscreenMenu";
 import { Logo } from "@/components/shared/Logo";
 import { PRIMARY_NAV } from "@/config/navigation";
+import { isUnderRoute } from "@/config/routes";
 import { BRAND } from "@/lib/seo/site";
 import { cn } from "@/lib/utils/cn";
 
@@ -21,7 +22,8 @@ export function SiteHeader() {
   const button = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const section =
-    PRIMARY_NAV.find((n) => n.href === pathname)?.label ?? (pathname === "/design-system" ? "Design system" : "");
+    PRIMARY_NAV.find((n) => isUnderRoute(pathname, n.href))?.label ??
+    (pathname === "/design-system" ? "Design system" : "");
 
   useEffect(() => {
     let last = window.scrollY;

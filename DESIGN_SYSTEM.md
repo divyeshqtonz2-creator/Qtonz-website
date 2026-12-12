@@ -119,5 +119,11 @@ A full-screen `<dialog>`. It opens with a **diamond clip-path expanding from the
 ## 12. Content honesty in the UI
 Placeholder media always shows a **Placeholder** badge. Demo products show **Sample data**. Unbuilt routes show **In build**. Nothing fictional is presented as Qtonz fact.
 
+## 12b. Inner page building blocks (`src/components/page`)
+- **PageHero**: breadcrumb, mono eyebrow, kinetic H1, intro, plus `aside` and `children` slots so each page keeps its own composition. Dark or light.
+- **Breadcrumbs**, **PrevNext** (sibling records), **FilterChips** (single-select toggle buttons with `aria-pressed`), **SampleNote** (marks a sample record), **LegalPage** (legal template).
+- Each page has one signature composition: catalogue rhythm (products), editorial rows + lattice (partners), tabbed photo explorer (infrastructure), masonry archive with large year numerals (culture), alternating portrait rows (leadership), lead story + index (insights), sticky portrait (profile), reading column with progress bar (article).
+- Real photographs never carry a Placeholder badge. Areas without approved material show a "Pending approval" badge and an empty state instead of sample art.
+
 ## 13. Admin UI (later stage)
 A separate, calm system: dark sidebar, light canvas, the same type family, `volt` for primary actions, and status badges (Draft / In review / Scheduled / Published / Archived).

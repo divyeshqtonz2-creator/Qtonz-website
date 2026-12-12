@@ -125,7 +125,7 @@
 - Browser back/forward intentionally skips the page-transition animation.
 - None beyond the above.
 
-## Stage 3 — Qtonz homepage ✅ built, awaiting review (2026-12-12)
+## Stage 3 — Qtonz homepage ✅ (2026-12-12)
 
 ### Implemented
 All twelve homepage sections, each with its own layout:
@@ -190,5 +190,90 @@ All twelve homepage sections, each with its own layout:
 - The lowest frame rate while scrolling (39 fps) happens for a moment while images reveal.
 
 
+## Stage 4 — Qtonz public website pages ✅ built, awaiting review (2026-12-12)
+
+### Implemented
+Every page uses the Stage 2 design system and the homepage's visual language, with its own composition.
+
+| Route | What it is |
+|---|---|
+| `/products` | Catalogue with a status filter; alternates large feature presentations with editorial index rows |
+| `/products/[slug]` | Logo slot, status, category and platforms, official link (or "pending"), description, numbered features, screenshot reel with full-screen viewer, product demonstration, previous / next |
+| `/partners` | Category filter over wide editorial rows (logo slot, relationship description, category, official link), the interactive partner lattice, and how partners get listed |
+| `/infrastructure` | Photo-based interactive explorer: six areas as keyboard-navigable tabs, an abstract diamond index, photo viewer with thumbnails and full-screen viewer |
+| `/culture` | Archive with year and category filters over a masonry wall (the seven categories from the brief) |
+| `/culture/[slug]` | Cover, event date, category, year, masonry gallery with captions and viewer, videos, previous / next |
+| `/leadership` | Board of directors as large alternating rows, senior leadership as a staggered portrait grid. Only these two groups exist in the data model |
+| `/leadership/[slug]` | Sticky portrait beside the profile, areas of focus. Video and 3D portrait blocks render when an approved asset is supplied |
+| `/insights` | Lead story plus index rows; category filter, search and pagination (6 per page), all in the URL so views are shareable |
+| `/insights/[slug]` | Reading-progress bar, typed body blocks (paragraph, heading, quote, list, media), related articles, previous / next |
+| `/about` | Company story, vision and philosophy, company timeline, global presence, verified achievements, company information |
+| `/contact` | Inquiry form with real validation, direct-contact panel, social links |
+| `/legal/privacy`, `/legal/terms` | Shared legal template with a sticky contents list |
+| 404 | Custom page: outlined numerals with the diamond as the zero, links to every section |
+
+**Office photographs (real content).** Qtonz supplied 32 photos in `Photos/Office Photo`. `scripts/optimize-office-photos.mjs` writes web-sized copies (max 2000px, metadata stripped, 7.3 MB total) to `public/images/office/`. They are used on the infrastructure page (workstations, office, meeting spaces), the homepage infrastructure section, about and contact. Photo 24 is left out because its whiteboard shows two visitors' names. The four exterior images are captioned "exterior visual". The original `Photos/` folder is gitignored (58 MB).
+
+**Content layer.** `src/lib/content/` now holds typed models (`types.ts`), the repository every page reads through (`index.ts`), the office photo manifest (`office.ts`) and labelled sample records (`placeholders.ts`). Sample records appear only in placeholder preview. With preview off, lists are empty and sample detail URLs return 404. The homepage derives its teasers from the same repository, so every teaser links to a record that exists.
+
+**Infrastructure honesty.** Three of the six areas have real photographs. Server and network, development environment and technical operations are marked "Pending approval" with an empty state. No technical details are published, and a test checks the page for IP addresses and network terms.
+
+**Contact form.** Validation is real (shared Zod schema, inline errors, focus moves to the first invalid field). Delivery is not connected: the form says so before and after submitting, and sends nothing. The backend stage attaches the same schema to a server action.
+
+**Navigation.** All nine menu items are live links; the menu and header mark the current section, including on detail pages. Breadcrumbs and previous / next on every detail page. The "in build" behaviour stays in the code for future routes but nothing uses it now.
+
+**SEO.** Per-page title, description, canonical URL and Open Graph via `pageMetadata()`. Sample records, filtered listings and draft legal pages are `noindex`. `/sitemap.xml` lists public pages and published records only; `/robots.txt` blocks `/admin`, `/api` and `/design-system`. The site-wide `noindex` set in Stage 1 is still on until launch.
+
+**Loading and empty states.** Listing and static pages have a skeleton loading state. Every list has an empty state for when nothing is published.
+
+### Fixed during testing
+- Unknown records returned status 200 with the 404 page, because a loading boundary starts the response early. Listing pages moved into the route group `(public)/(index)` with the loading state; detail routes sit outside it and now return a real 404 (D-035).
+- Infrastructure explorer overflowed sideways on phones (thumbnail strip widened the grid).
+- The "sample record" badge overflowed on phones on profile and article pages.
+- Partner principle headings touched each other on desktop.
+- Browser tests timed out when the doubled suite ran with the default worker count; capped at 4 (D-036).
+
+### Files created or modified this stage
+- **Pages**: `src/app/(public)/(index)/{products,partners,infrastructure,culture,leadership,insights,about,contact}/page.tsx`, `(index)/legal/{privacy,terms}/page.tsx`, `(index)/loading.tsx`, `src/app/(public)/{products,culture,leadership,insights}/[slug]/page.tsx`, `src/app/{sitemap,robots}.ts`
+- **Moved**: homepage and `/design-system` into `(public)/(index)/`; `src/app/loading.tsx` to `src/app/admin/loading.tsx`
+- **Shared page components**: `src/components/page/{PageHero,Breadcrumbs,PrevNext,FilterChips,SampleNote,LegalPage}.tsx`, `src/components/layout/PreviewNotice.tsx`
+- **Page sections**: `src/components/sections/{products/ProductCatalogue,partners/PartnerDirectory,infrastructure/InfrastructureExplorer,culture/CultureArchive,insights/ReadingProgress,contact/InquiryForm}.tsx`
+- **Content**: `src/lib/content/{types,index,office,placeholders}.ts`, `src/lib/validations/inquiry.ts`, `public/images/office/*` (31 files), `scripts/optimize-office-photos.mjs`
+- **Modified**: `src/lib/content/home.ts`, `src/lib/seo/site.ts`, `src/config/{routes,navigation}.ts`, `src/app/not-found.tsx`, `SiteShell.tsx`, `SiteFooter.tsx`, `SiteHeader.tsx`, `FullscreenMenu.tsx`, `sections/home/Partners.tsx`, `playwright.config.ts`, `.gitignore`
+- **Tests**: `tests/unit/content.test.ts` (new), `tests/unit/home-content.test.ts`, `tests/e2e/pages.spec.ts` (new), `tests/e2e/{home,design-system}.spec.ts`
+- **Docs**: PROGRESS, DECISIONS, ARCHITECTURE, DESIGN_SYSTEM, IMPLEMENTATION_PLAN, README
+
+### Test results
+| Check | Result |
+|---|---|
+| `tsc` · `eslint` · `prettier --check` | ✅ clean |
+| Vitest | ✅ 36/36 (adds content repository, article query, infrastructure, office photos, inquiry validation, routes) |
+| `next build` | ✅ 20 routes |
+| Playwright (desktop + Pixel 7) | ✅ 118 passed, 2 skipped (desktop-only tests on mobile) |
+| Every page: status 200, one h1, title, description, canonical, no console errors, no sideways overflow | ✅ asserted for 14 routes on both devices |
+| Unknown record or page | ✅ real 404 status with the custom page |
+| Production default (preview off) | ✅ 11 pages return 200 with empty states and no sample text; sample detail URLs return 404; sitemap has 9 URLs |
+| Visual inspection | ✅ full-page screenshots of 14 pages at 1440 and 390 wide |
+
+### Acceptance criteria
+- ✅ All required pages and dynamic route templates exist and work locally
+- ✅ Navigation functional · ✅ mobile responsiveness checked · ✅ production build passes
+- ✅ Sitemap and progress documentation updated
+- ✅ No fictional business information published
+
+### Pending / needs Qtonz input
+- Review of the pages, and of the office photo selection and captions (captions describe only what is visible).
+- Confirmation that the four exterior images may be published, and whether they are renders or photographs.
+- Approved material for the three pending infrastructure areas.
+- Real content for products, partners, events, leadership, articles, story, milestones, locations, contact details and social links.
+- Final legal text for the privacy policy and terms. The current pages are draft outlines shown only in preview.
+- Wording check on page headings and intros (design copy).
+
+### Known issues
+- The contact form does not send anything yet (backend stage).
+- Detail pages have no skeleton loading state; that is the trade-off for returning a real 404 (D-035).
+- Homepage and design-system items from earlier stages are unchanged.
+
+
 ## Next stage
-**Stage 4 — Inner public pages** (proposed, only after the homepage is approved): products list and detail, partners, infrastructure, culture, leadership, insights, about, contact and legal pages.
+**Stage 5 — Backend core** (proposed): admin sign-in with MFA, permissions, rate limiting, validation schemas for every content type, media upload pipeline, contact inquiry storage and email, audit log. Wait for the Stage 5 brief before starting.

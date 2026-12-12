@@ -1,19 +1,27 @@
 import type { MediaItem } from "@/components/media/types";
 import type { ProductPreviewData } from "@/components/products/ProductPreview";
-import { placeholderPreviewEnabled } from "@/lib/env";
+import {
+  getArticles,
+  getCultureEvents,
+  getLeaders,
+  getLocations,
+  getMilestones,
+  getPartners,
+  getProducts,
+  getSocialLinks,
+  previewEnabled,
+} from "@/lib/content";
+import { OFFICE } from "@/lib/content/office";
+import { CULTURE_CATEGORIES } from "@/lib/content/placeholders";
+import type { Milestone, OfficeLocation, Product, SocialLink } from "@/lib/content/types";
 
 /**
- * Homepage content source.
- *
- * Until the Control Center is wired (content stage), no verified Qtonz records exist, so:
- *  - preview ON  → clearly labelled placeholder records (flagged `isPlaceholder`),
- *                  used only to review the design. On by default in development.
- *  - preview OFF → every list is empty and each section shows its empty state.
- *                  This is the production default: placeholders are never published.
- *
- * In the content stage each list below is replaced by a published-only database query;
- * the section components do not change.
+ * Homepage content: compact previews derived from the shared content repository
+ * (lib/content), so homepage teasers always link to records that exist on the inner
+ * pages. Sample records appear only in placeholder preview (see lib/content).
  */
+export { CULTURE_CATEGORIES };
+
 export interface PartnerSlot {
   name: string;
   logo?: MediaItem;
@@ -41,22 +49,9 @@ export interface ArticlePreview {
   media: MediaItem;
   isPlaceholder?: boolean;
 }
-export interface MilestonePreview {
-  period: string;
-  title: string;
-  text: string;
-  isPlaceholder?: boolean;
-}
-export interface LocationPreview {
-  name: string;
-  detail: string;
-  isPlaceholder?: boolean;
-}
-export interface SocialLinkPreview {
-  label: string;
-  href?: string;
-  isPlaceholder?: boolean;
-}
+export type MilestonePreview = Milestone;
+export type LocationPreview = OfficeLocation;
+export type SocialLinkPreview = SocialLink;
 
 export interface HomeContent {
   preview: boolean;
@@ -71,93 +66,61 @@ export interface HomeContent {
   socials: SocialLinkPreview[];
 }
 
-/** Display names for the CultureCategory enum (taxonomy from the brief, not content). */
-export const CULTURE_CATEGORIES = [
-  "Festivals & Celebrations",
-  "Sports & Competitions",
-  "Company Events",
-  "Team Activities",
-  "Office Life",
-  "Birthdays & Anniversaries",
-  "Product Lab & Learning",
-  "Special Experiences",
-] as const;
+export const toProductPreview = (p: Product): ProductPreviewData => ({
+  name: p.name,
+  tagline: p.tagline,
+  category: p.category,
+  platforms: p.platforms,
+  status: p.status,
+  accent: p.accent,
+  media: p.cover,
+  href: `/products/${p.slug}`,
+  isPlaceholder: p.isPlaceholder,
+});
 
-const ph = (seed: number, alt: string, caption?: string): MediaItem => ({ type: "placeholder", seed, alt, caption });
-const pad = (n: number) => String(n).padStart(2, "0");
-const letters = ["A", "B", "C", "D"] as const;
-
-const EMPTY: Omit<HomeContent, "preview"> = {
-  products: [],
-  partners: [],
-  infrastructure: [],
-  culture: { categories: [...CULTURE_CATEGORIES], years: [], events: [] },
-  leaders: [],
-  articles: [],
-  milestones: [],
-  locations: [],
-  socials: [],
-};
-
-function placeholders(): Omit<HomeContent, "preview"> {
-  const statuses = ["LIVE", "BETA", "IN_DEVELOPMENT", "LIVE"] as const;
-  const accents = ["#c8f43a", "#2f6bff", "#ffb547", "#8fb0ff"];
-  const years = ["Year 01", "Year 02", "Year 03"];
-  const cats = CULTURE_CATEGORIES;
+export async function getHomeContent(): Promise<HomeContent> {
+  const [products, partners, events, leaders, articles, milestones, locations, socials] = await Promise.all([
+    getProducts(),
+    getPartners(),
+    getCultureEvents(),
+    getLeaders(),
+    getArticles(),
+    getMilestones(),
+    getLocations(),
+    getSocialLinks(),
+  ]);
+  const homeEvents = events.slice(0, 9);
   return {
-    products: letters.map((l, i) => ({
-      name: `Sample Product ${l}`,
-      tagline: "Placeholder record. The real product name and description come from the Control Center.",
-      category: "Category",
-      platforms: ["Platform"],
-      status: statuses[i]!,
-      accent: accents[i],
-      media: ph(11 + i, `Sample Product ${l} preview`),
-      href: `/products/sample-product-${l.toLowerCase()}`,
-      isPlaceholder: true,
-    })),
-    partners: Array.from({ length: 8 }, (_, i) => ({ name: `Partner slot ${pad(i + 1)}`, isPlaceholder: true })),
-    infrastructure: [1, 2, 3].map((n) => ph(30 + n, `Infrastructure preview ${pad(n)}`)),
+    preview: previewEnabled(),
+    products: products.slice(0, 4).map(toProductPreview),
+    partners: partners.map((p) => ({ name: p.name, logo: p.logo, isPlaceholder: p.isPlaceholder })),
+    // real office photographs supplied by Qtonz
+    infrastructure: [OFFICE.workAisle, OFFICE.loungeBooth, OFFICE.cafeteriaCounter],
     culture: {
-      categories: [...cats],
-      years,
-      events: Array.from({ length: 9 }, (_, i) => {
-        const category = cats[i % 5]!;
-        const year = years[i % years.length]!;
-        const title = `Sample moment ${pad(i + 1)}`;
-        return { title, category, year, media: ph(50 + i, title, `${title} · ${category} · ${year}`) };
-      }),
+      categories: [...CULTURE_CATEGORIES],
+      years: [...new Set(homeEvents.map((e) => e.year))],
+      events: homeEvents.map((e) => ({ title: e.title, category: e.category, year: e.year, media: e.cover })),
     },
-    leaders: Array.from({ length: 4 }, (_, i) => ({
-      name: "Name pending",
-      role: i < 2 ? "Board member · pending approval" : "Senior leadership · pending approval",
-      href: "/leadership",
-      portrait: ph(70 + i, `Portrait placeholder ${pad(i + 1)}`),
-      isPlaceholder: true,
+    leaders: leaders
+      .filter((l, i) => i < 2 || (l.group === "senior" && i < 5))
+      .slice(0, 4)
+      .map((l) => ({
+        name: l.name,
+        role: l.role,
+        href: `/leadership/${l.slug}`,
+        portrait: l.portrait,
+        isPlaceholder: l.isPlaceholder,
+      })),
+    articles: articles.slice(0, 4).map((a) => ({
+      title: a.title,
+      category: a.category,
+      dateLabel: a.dateLabel,
+      href: `/insights/${a.slug}`,
+      media: a.cover,
+      isPlaceholder: a.isPlaceholder,
     })),
-    articles: ["Technology", "Product Innovation", "Engineering", "Company News"].map((category, i) => ({
-      title: `Sample article title ${pad(i + 1)}`,
-      category,
-      dateLabel: "Date pending",
-      href: `/insights/sample-article-${pad(i + 1)}`,
-      media: ph(80 + i, `Sample article ${pad(i + 1)} cover`),
-      isPlaceholder: true,
-    })),
-    milestones: Array.from({ length: 5 }, (_, i) => ({
-      period: "Year pending",
-      title: `Milestone ${pad(i + 1)}`,
-      text: "Placeholder. Verified milestones are added by Qtonz before publishing.",
-      isPlaceholder: true,
-    })),
-    locations: [1, 2].map((n) => ({
-      name: `Location ${pad(n)}`,
-      detail: "Pending verification",
-      isPlaceholder: true,
-    })),
-    socials: [1, 2, 3].map((n) => ({ label: `Social link ${pad(n)}`, isPlaceholder: true })),
+    milestones,
+    locations,
+    socials,
   };
-}
-
-export async function getHomeContent(preview: boolean = placeholderPreviewEnabled()): Promise<HomeContent> {
-  return { preview, ...(preview ? placeholders() : EMPTY) };
 }

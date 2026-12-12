@@ -62,4 +62,9 @@ Only Qtonz-owned products, verified partners, approved infrastructure info, real
 ## Placeholder preview
 Until real content is published, the homepage can show clearly labelled sample records for design review. `SHOW_PLACEHOLDER_CONTENT` controls this: it defaults to on in development and **off in production**, where sections show empty states instead. Keep it off on the live site.
 
-Links to pages that are not built yet show an "in build" message. Add a route to `src/config/routes.ts` when its page ships.
+Sample detail pages (for example `/products/sample-product-a`) exist only while preview is on; with it off they return 404.
+
+Links to pages that are not built yet show an "in build" message. Add a route to `src/config/routes.ts` when its page ships. All public pages are built as of Stage 4.
+
+## Office photographs
+Originals go in `Photos/Office Photo/` (gitignored). Run `node scripts/optimize-office-photos.mjs` to write web-sized copies to `public/images/office/`, then reference them in `src/lib/content/office.ts`. Check each photo for names, screens or documents before using it.

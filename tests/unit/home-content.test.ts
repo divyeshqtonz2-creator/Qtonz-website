@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { isRouteBuilt } from "@/config/routes";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isRouteBuilt, isUnderRoute } from "@/config/routes";
+import { PRIMARY_NAV } from "@/config/navigation";
 import { getHomeContent } from "@/lib/content/home";
 import { placeholderPreviewEnabled } from "@/lib/env";
+
+const preview = (on: boolean) => vi.stubEnv("SHOW_PLACEHOLDER_CONTENT", on ? "true" : "false");
+afterEach(() => vi.unstubAllEnvs());
 
 describe("placeholder preview flag", () => {
   it("is off by default in production and on in development", () => {
@@ -15,38 +19,58 @@ describe("placeholder preview flag", () => {
 });
 
 describe("home content", () => {
-  it("publishes nothing when preview is off", async () => {
-    const c = await getHomeContent(false);
+  it("publishes no sample records when preview is off", async () => {
+    preview(false);
+    const c = await getHomeContent();
     expect(c.preview).toBe(false);
-    for (const list of [c.products, c.partners, c.infrastructure, c.leaders, c.articles, c.milestones, c.locations])
+    for (const list of [c.products, c.partners, c.leaders, c.articles, c.milestones, c.locations])
       expect(list).toHaveLength(0);
     expect(c.culture.events).toHaveLength(0);
     expect(c.socials).toHaveLength(0);
   });
 
   it("flags every preview record as a placeholder", async () => {
-    const c = await getHomeContent(true);
+    preview(true);
+    const c = await getHomeContent();
     const flagged = [...c.products, ...c.partners, ...c.leaders, ...c.articles, ...c.milestones, ...c.locations];
     expect(flagged.length).toBeGreaterThan(0);
     expect(flagged.every((r) => r.isPlaceholder === true)).toBe(true);
     expect(c.socials.every((s) => s.isPlaceholder && !s.href)).toBe(true);
     const media = [
-      ...c.infrastructure,
       ...c.culture.events.map((e) => e.media),
       ...c.leaders.map((l) => l.portrait),
       ...c.products.map((p) => p.media),
     ];
     expect(media.every((m) => m.type === "placeholder")).toBe(true);
   });
+
+  it("uses the supplied office photographs for infrastructure in both modes", async () => {
+    for (const on of [true, false]) {
+      preview(on);
+      const { infrastructure } = await getHomeContent();
+      expect(infrastructure).toHaveLength(3);
+      expect(infrastructure.every((m) => m.type === "image" && m.src.startsWith("/images/office/"))).toBe(true);
+    }
+  });
 });
 
 describe("route registry", () => {
   it("knows which routes exist", () => {
-    expect(isRouteBuilt("/")).toBe(true);
-    expect(isRouteBuilt("/design-system")).toBe(true);
-    expect(isRouteBuilt("#products")).toBe(true);
-    expect(isRouteBuilt("/products")).toBe(false);
-    expect(isRouteBuilt("/products/sample-product-a")).toBe(false);
-    expect(isRouteBuilt("/contact?x=1")).toBe(false);
+    for (const href of ["/", "/design-system", "#products", "/products", "/products/sample-product-a", "/contact?x=1"])
+      expect(isRouteBuilt(href)).toBe(true);
+    expect(isRouteBuilt("/legal/privacy")).toBe(true);
+    expect(isRouteBuilt("/careers")).toBe(false);
+    expect(isRouteBuilt("/legal")).toBe(false);
+    expect(isRouteBuilt("/productsx")).toBe(false);
+  });
+  it("marks every primary navigation item as available", () => {
+    expect(PRIMARY_NAV).toHaveLength(9);
+    expect(PRIMARY_NAV.every((n) => n.available)).toBe(true);
+  });
+  it("matches a section and the pages beneath it", () => {
+    expect(isUnderRoute("/products/x", "/products")).toBe(true);
+    expect(isUnderRoute("/productsx", "/products")).toBe(false);
+    expect(isUnderRoute("/products", "/")).toBe(false);
+    expect(isUnderRoute("/", "/")).toBe(true);
   });
 });

@@ -11,7 +11,7 @@ import { BRAND } from "@/lib/seo/site";
 
 const LEGAL = [
   { label: "Privacy Policy", href: "/legal/privacy" },
-  { label: "Terms of Use", href: "/legal/terms" },
+  { label: "Terms and Conditions", href: "/legal/terms" },
 ];
 const linkClass = "text-fog transition-colors hover:text-volt";
 

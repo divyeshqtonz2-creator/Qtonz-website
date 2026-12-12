@@ -78,12 +78,15 @@ Edit `prisma/schema.prisma`, run `npm run db:migrate -- --name <change>` (create
 
 ## Routing
 Public: `/`, `/products`, `/products/[slug]`, `/partners`, `/infrastructure`, `/culture`, `/culture/[slug]`, `/leadership`, `/leadership/[slug]`, `/insights`, `/insights/[slug]`, `/about` (journey + presence), `/contact`, `/legal/privacy`, `/legal/terms`.
+Supporting: `/sitemap.xml`, `/robots.txt`, custom 404 (`app/not-found.tsx`).
+Listing and static pages sit in the route group `(public)/(index)` together with `loading.tsx`. Detail routes (`[slug]`) sit outside the group so `notFound()` returns a real 404 status (D-035). `src/config/routes.ts` is the registry of built routes; navigation availability derives from it.
 Admin: `/admin/login`, `/admin` (dashboard), `/admin/{products,partners,infrastructure,culture,leadership,blog,media,journey,locations,inquiries,users,settings,audit,account}`.
 
 ## Rendering & data flow
 - Public pages are server components that read **published** content through `lib/content/*` query functions. They render per request (`force-dynamic`) so publishing and scheduled posts take effect immediately and builds don't need a database.
 - Visibility rules live in one place per type. Blog: `status ∈ {PUBLISHED, SCHEDULED} AND publishedAt ≤ now()`.
 - Admin mutations are **server actions** that, in order: authenticate → check capabilities → validate with Zod → write in a transaction → append to the audit log → `revalidatePath`.
+- Until the database stage, `lib/content/index.ts` returns supplied real content (brand constants, office photographs) plus labelled sample records when placeholder preview is on. Page components depend only on the function signatures and the types in `lib/content/types.ts`.
 - Client components exist only where interaction needs them (3D, motion, galleries, editor, forms).
 
 ## Security model

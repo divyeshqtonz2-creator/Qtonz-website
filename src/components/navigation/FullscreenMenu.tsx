@@ -7,6 +7,7 @@ import { useCursor } from "@/components/cursor/CursorProvider";
 import { Badge } from "@/components/ui/Badge";
 import { ArrowRight } from "@/components/ui/icons";
 import { PRIMARY_NAV } from "@/config/navigation";
+import { isUnderRoute } from "@/config/routes";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
 import { gsap } from "@/lib/motion/gsap";
 import { lockScroll, unlockScroll } from "@/lib/motion/scroll";
@@ -48,7 +49,7 @@ export function FullscreenMenu({
   const [active, setActive] = useState(() =>
     Math.max(
       0,
-      PRIMARY_NAV.findIndex((n) => n.href === pathname),
+      PRIMARY_NAV.findIndex((n) => isUnderRoute(pathname, n.href)),
     ),
   );
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -141,7 +142,8 @@ export function FullscreenMenu({
           <nav aria-label="Primary" className="lg:col-span-8">
             <ul className="flex flex-col">
               {PRIMARY_NAV.map((item, i) => {
-                const current = item.href === pathname;
+                const current = isUnderRoute(pathname, item.href);
+                const exact = item.href === pathname;
                 const num = String(i + 1).padStart(2, "0");
                 const label = (
                   <span className="flex min-w-0 items-baseline gap-4 md:gap-6">
@@ -160,7 +162,7 @@ export function FullscreenMenu({
                           onClick={close}
                           onPointerEnter={() => setActive(i)}
                           onFocus={() => setActive(i)}
-                          aria-current={current ? "page" : undefined}
+                          aria-current={exact ? "page" : current ? "true" : undefined}
                           data-cursor="Go"
                           className={cn(
                             "group/nav flex items-center justify-between gap-4 hover:[&_.menu-label]:text-volt hover:[&_.menu-label]:[font-variation-settings:'wdth'_78] focus-visible:[&_.menu-label]:text-volt",

@@ -25,7 +25,7 @@ const SLOTS: Array<[number, number]> = [
  * or tap a node to read it. Only verified partners with approved logos are ever shown
  * as real entries; in preview the slots are visibly reserved placeholders.
  */
-export function PartnerConstellation({ partners }: { partners: PartnerSlot[] }) {
+export function PartnerConstellation({ partners, showLink = true }: { partners: PartnerSlot[]; showLink?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const shown = partners.slice(0, SLOTS.length);
   const current = active === null ? null : shown[active];
@@ -51,11 +51,13 @@ export function PartnerConstellation({ partners }: { partners: PartnerSlot[] }) 
         <p className="mt-5 max-w-sm text-muted">
           A partner appears here only after the relationship is verified and logo use is approved.
         </p>
-        <div className="mt-8">
-          <RouteButton href="/partners" label="The partners page" variant="secondary" arrow>
-            All partners
-          </RouteButton>
-        </div>
+        {showLink ? (
+          <div className="mt-8">
+            <RouteButton href="/partners" label="The partners page" variant="secondary" arrow>
+              All partners
+            </RouteButton>
+          </div>
+        ) : null}
       </div>
 
       <div className="order-1 lg:order-2 lg:col-span-7 lg:col-start-6">

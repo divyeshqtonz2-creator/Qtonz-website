@@ -1,3 +1,4 @@
+import { PreviewNotice } from "@/components/layout/PreviewNotice";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -14,6 +15,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <PreviewNotice />
     </>
   );
 }

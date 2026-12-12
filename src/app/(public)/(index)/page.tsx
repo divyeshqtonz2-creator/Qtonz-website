@@ -34,14 +34,6 @@ export default async function HomePage() {
       <JourneySection milestones={content.milestones} />
       <GlobalPresence locations={content.locations} />
       <Contact />
-      {content.preview ? (
-        <p
-          data-testid="preview-notice"
-          className="pointer-events-none fixed bottom-4 left-16 z-40 hidden rounded-full border border-dashed border-signal/70 bg-ink/80 px-3 py-1.5 text-label-mono text-[0.55rem] text-signal backdrop-blur md:block"
-        >
-          Preview · placeholder content is labelled and never published
-        </p>
-      ) : null}
     </PageTransition>
   );
 }

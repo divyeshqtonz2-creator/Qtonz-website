@@ -81,33 +81,33 @@ test.describe("homepage", () => {
     await expect(page.locator("#partners").getByRole("button", { name: /\(placeholder\)/ })).toHaveCount(8);
   });
 
-  test("links to unbuilt pages announce that they are in build (no dead links, no 404)", async ({ page }) => {
+  test("section links open their pages and no link is dead", async ({ page }) => {
     await page.goto("/");
-    const status = page.getByRole("status");
-    for (const [name, text] of [
-      ["All products", "The products page is in build"],
-      ["Explore infrastructure", "The infrastructure page is in build"],
-      ["Start a conversation", "The contact page is in build"],
-    ] as const) {
-      const control = page.getByRole("button", { name }).first();
-      await control.scrollIntoViewIfNeeded();
-      await control.click();
-      await expect(status).toContainText(text);
-      await expect(page).toHaveURL(/\/(#.*)?$/);
-    }
-    // every real link on the page points at a route that exists
+    // every link on the page points at a route that responds
     const hrefs = await page
       .locator("main a[href], footer a[href]")
-      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    for (const h of hrefs) expect(h === "/" || h === "/design-system" || h?.startsWith("#")).toBeTruthy();
+      .evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href") ?? ""))]);
+    expect(hrefs.length).toBeGreaterThan(10);
+    for (const h of hrefs.filter((h) => h.startsWith("/"))) {
+      const res = await page.request.get(h);
+      expect(res.status(), h).toBe(200);
+    }
+    // nothing on the homepage is "in build" any more
+    await expect(page.locator("[data-in-build]")).toHaveCount(0);
+    const all = page.locator("#products").getByRole("link", { name: "All products" });
+    await all.scrollIntoViewIfNeeded();
+    await all.click();
+    await expect(page).toHaveURL(/\/products$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Products we own/i);
   });
 
-  test("product view button uses the in-build behaviour", async ({ page }) => {
+  test("product view button opens the product page", async ({ page }) => {
     await page.goto("/");
-    const view = page.locator("#products").getByRole("button", { name: "View product" });
+    const view = page.locator("#products").getByRole("link", { name: "View product" });
     await view.scrollIntoViewIfNeeded();
     await view.click();
-    await expect(page.getByRole("status")).toContainText("Sample Product A is in build");
+    await expect(page).toHaveURL(/\/products\/sample-product-a$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Sample Product A/i);
   });
 
   test("partners: selecting a node updates the readout", async ({ page }) => {
@@ -154,8 +154,8 @@ test.describe("homepage", () => {
     await footer.scrollIntoViewIfNeeded();
     await expect(footer.getByText("Qtonz Infosoft Pvt. Ltd.")).toBeVisible();
     await expect(footer.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Home" })).toBeVisible();
-    await footer.getByRole("button", { name: "Privacy Policy" }).click();
-    await expect(page.getByRole("status")).toContainText("Privacy Policy is in build");
+    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/legal/privacy");
+    await expect(footer.getByRole("link", { name: "Terms and Conditions" })).toHaveAttribute("href", "/legal/terms");
     await footer.getByRole("button", { name: "Back to top" }).click();
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 8000 }).toBeLessThan(5);
   });

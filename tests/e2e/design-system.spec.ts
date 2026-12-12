@@ -36,9 +36,9 @@ test.describe("design system page", () => {
     await expect(dialog).toHaveJSProperty("open", true);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("html")).toHaveClass(/scroll-locked/);
-    // only built routes are links; the rest are marked in build
-    await expect(dialog.getByRole("navigation", { name: "Primary" }).getByRole("link")).toHaveCount(1);
-    await expect(dialog.locator("[aria-disabled=true]")).toHaveCount(8);
+    // every primary page is built, so every item is a link
+    await expect(dialog.getByRole("navigation", { name: "Primary" }).getByRole("link")).toHaveCount(9);
+    await expect(dialog.locator("[aria-disabled=true]")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveJSProperty("open", false);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
