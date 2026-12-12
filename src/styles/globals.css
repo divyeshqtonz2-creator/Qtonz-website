@@ -1,64 +1,219 @@
 @import "tailwindcss";
 
-/* ───────────────────────────────────────────────────────────
-   Qtonz — The Living Ecosystem · design tokens (see DESIGN_SYSTEM.md)
-   Stage 1 establishes the token layer; components arrive in the design stage.
-   ─────────────────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════
+   QTONZ — THE LIVING ECOSYSTEM · Design tokens
+   Documented in DESIGN_SYSTEM.md. Change values here, never inline.
+   ═══════════════════════════════════════════════════════════════ */
+
+@custom-variant light (&:where(.theme-light, .theme-light *));
+@custom-variant fine-pointer (@media (hover: hover) and (pointer: fine));
+
 @theme {
-  /* Colour */
+  /* ── Primary palette: the ecosystem's base matter ───────────── */
+  --color-void: #050607;
   --color-ink: #0a0b0d;
   --color-charcoal: #15171b;
   --color-graphite: #24272d;
+  --color-steel: #3a3f47;
+
+  /* ── Secondary palette: editorial light environment ─────────── */
   --color-mist: #8b9099;
+  --color-fog: #c9ccd1;
   --color-bone: #f3f2ed;
-  --color-volt: #c8f43a;
-  --color-pulse: #2f6bff;
+  --color-paper: #fafaf7;
+  --color-stone: #e4e2da;
+
+  /* ── Accents: used sparingly, one per viewport moment ───────── */
+  --color-volt: #c8f43a; /* signature — energy, active, "alive" */
+  --color-volt-deep: #8fb514; /* volt for text on light backgrounds */
+  --color-pulse: #2f6bff; /* electric blue — data, infra, links */
+  --color-pulse-deep: #1838a8;
+  --color-pulse-soft: #8fb0ff;
+  --color-signal: #ffb547; /* status: beta / pending */
   --color-danger: #ff5a4f;
 
-  /* Type families (wired to next/font CSS variables in app/layout.tsx) */
+  /* ── Type families (next/font variables, see app/layout.tsx) ── */
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  /* Fluid display scale */
-  --text-display-xl: clamp(3.5rem, 11vw, 12rem);
+  /* ── Fluid type scale (min @ 360px → max @ 1600px) ──────────── */
+  --text-display-2xl: clamp(4rem, 14vw, 15rem);
+  --text-display-2xl--line-height: 0.84;
+  --text-display-2xl--letter-spacing: -0.045em;
+  --text-display-xl: clamp(3.25rem, 10vw, 11rem);
   --text-display-xl--line-height: 0.88;
-  --text-display-lg: clamp(2.75rem, 7vw, 7.5rem);
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-lg: clamp(2.6rem, 6.8vw, 7.5rem);
   --text-display-lg--line-height: 0.92;
-  --text-display-md: clamp(2rem, 4.5vw, 4.5rem);
-  --text-display-md--line-height: 1;
+  --text-display-lg--letter-spacing: -0.035em;
+  --text-display-md: clamp(2rem, 4.4vw, 4.75rem);
+  --text-display-md--line-height: 0.98;
+  --text-display-md--letter-spacing: -0.03em;
+  --text-heading: clamp(1.5rem, 2.4vw, 2.5rem);
+  --text-heading--line-height: 1.08;
+  --text-heading--letter-spacing: -0.02em;
+  --text-subheading: clamp(1.2rem, 1.6vw, 1.6rem);
+  --text-subheading--line-height: 1.3;
+  --text-lead: clamp(1.125rem, 1.35vw, 1.375rem);
+  --text-lead--line-height: 1.55;
+  --text-body: clamp(1rem, 1.05vw, 1.0625rem);
+  --text-body--line-height: 1.65;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.24em;
 
-  /* Motion */
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
-
-  /* Layout */
-  --spacing-section: clamp(6rem, 14vw, 14rem);
+  /* ── Spacing (Tailwind's 4px scale + layout rhythm) ─────────── */
   --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --spacing-section: clamp(6rem, 14vw, 14rem);
+  --spacing-section-sm: clamp(4rem, 8vw, 8rem);
+  --spacing-header: 5.5rem;
+
+  /* ── Radius: sharp editorial edges + the logo's soft diamond ── */
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+  --radius-2xl: 48px;
+
+  /* ── Shadows / elevation ────────────────────────────────────── */
+  --shadow-e1: 0 1px 2px rgb(10 11 13 / 0.06), 0 2px 8px rgb(10 11 13 / 0.05);
+  --shadow-e2: 0 4px 12px rgb(10 11 13 / 0.08), 0 16px 40px rgb(10 11 13 / 0.08);
+  --shadow-e3: 0 12px 32px rgb(10 11 13 / 0.14), 0 40px 100px rgb(10 11 13 / 0.16);
+  --shadow-deep: 0 30px 80px rgb(0 0 0 / 0.55);
+  --shadow-glow-volt: 0 0 0 1px rgb(200 244 58 / 0.35), 0 0 40px rgb(200 244 58 / 0.18);
+  --shadow-glow-pulse: 0 0 0 1px rgb(47 107 255 / 0.4), 0 0 48px rgb(47 107 255 / 0.22);
+
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-marquee: marquee var(--marquee-duration, 30s) linear infinite;
+  --animate-node-pulse: node-pulse 1.4s var(--ease-quart) infinite;
+  --animate-float: float 8s ease-in-out infinite;
+
   --breakpoint-3xl: 120rem;
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes node-pulse {
+    0%,
+    100% {
+      opacity: 0.18;
+      transform: rotate(45deg) scale(calc(var(--s, 1) * 0.6));
+    }
+    40% {
+      opacity: 1;
+      transform: rotate(45deg) scale(var(--s, 1));
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -12px, 0);
+    }
+  }
+}
+
+/* Theme-aware semantic tokens (switch with .theme-dark / .theme-light on any section). */
+@theme inline {
+  --color-bg: var(--env-bg);
+  --color-fg: var(--env-fg);
+  --color-muted: var(--env-muted);
+  --color-line: var(--env-line);
+  --color-raised: var(--env-raised);
+  --color-accent: var(--env-accent);
+  --color-accent-fg: var(--env-accent-fg);
 }
 
 @layer base {
+  :root,
+  .theme-dark {
+    --env-bg: var(--color-ink);
+    --env-fg: var(--color-bone);
+    --env-muted: var(--color-mist);
+    --env-line: rgb(243 242 237 / 0.12);
+    --env-raised: var(--color-charcoal);
+    --env-accent: var(--color-volt);
+    --env-accent-fg: var(--color-ink);
+    --env-glass: rgb(243 242 237 / 0.045);
+    --env-glass-line: rgb(243 242 237 / 0.1);
+    color-scheme: dark;
+  }
+  .theme-light {
+    --env-bg: var(--color-bone);
+    --env-fg: var(--color-ink);
+    --env-muted: #5d626b; /* 5.6:1 on bone */
+    --env-line: rgb(10 11 13 / 0.12);
+    --env-raised: var(--color-paper);
+    --env-accent: var(--color-ink);
+    --env-accent-fg: var(--color-volt);
+    --env-glass: rgb(255 255 255 / 0.55);
+    --env-glass-line: rgb(10 11 13 / 0.08);
+    color-scheme: light;
+  }
+  .theme-dark,
+  .theme-light {
+    background-color: var(--env-bg);
+    color: var(--env-fg);
+  }
+
   html {
     background: var(--color-ink);
     color: var(--color-bone);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
   body {
     min-height: 100dvh;
+    overflow-x: clip;
   }
   ::selection {
     background: var(--color-volt);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-volt);
+    outline: 2px solid var(--env-accent, var(--color-volt));
     outline-offset: 3px;
     border-radius: 2px;
   }
-  /* Global reduced-motion safety net; motion utilities also check this preference in JS. */
+  .theme-light :focus-visible {
+    outline-color: var(--color-pulse);
+  }
+  button {
+    cursor: pointer;
+  }
+  dialog {
+    color: inherit;
+  }
+
+  /* Lenis smooth scroll */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+  html.scroll-locked {
+    overflow: hidden;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -71,17 +226,226 @@
   }
 }
 
+/* ── Typography utilities ─────────────────────────────────────── */
 @utility font-display-wide {
   font-family: var(--font-display);
-  font-variation-settings: "wdth" 125;
+  font-variation-settings: "wdth" 100; /* phones: normal width keeps long words intact */
+  @media (width >= 48rem) {
+    font-variation-settings: "wdth" 125;
+  }
+}
+@utility font-display-normal {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 100;
 }
 @utility font-display-condensed {
   font-family: var(--font-display);
-  font-variation-settings: "wdth" 75;
+  font-variation-settings: "wdth" 72;
 }
+@utility text-label-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+}
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  -webkit-text-stroke-color: var(--env-fg);
+}
+
+/* ── Layout utilities ─────────────────────────────────────────── */
 @utility container-site {
   width: 100%;
   max-width: 120rem;
   margin-inline: auto;
   padding-inline: var(--spacing-gutter);
+}
+@utility grid-site {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 2rem);
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────── */
+@utility surface-glass {
+  background: var(--env-glass);
+  border: 1px solid var(--env-glass-line);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+@utility surface-raised {
+  background: var(--env-raised);
+  border: 1px solid var(--env-line);
+}
+@utility surface-metal {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 38%),
+    linear-gradient(315deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 30%),
+    linear-gradient(180deg, #2a2d33, #121418);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* ── Gradients (subtle — never rainbow) ───────────────────────── */
+@utility bg-aurora {
+  background:
+    radial-gradient(60% 50% at 78% 18%, rgb(47 107 255 / 0.28), transparent 70%),
+    radial-gradient(40% 40% at 12% 82%, rgb(200 244 58 / 0.1), transparent 70%), var(--env-bg);
+}
+@utility bg-horizon {
+  background: linear-gradient(180deg, var(--color-ink) 0%, var(--color-charcoal) 55%, #1b2340 100%);
+}
+@utility bg-volt-sheen {
+  background: linear-gradient(100deg, var(--color-volt) 0%, #e4ff8a 45%, var(--color-volt) 100%);
+}
+@utility bg-fade-ink {
+  background: linear-gradient(180deg, transparent, var(--color-ink));
+}
+@utility bg-grid-lines {
+  background-image:
+    linear-gradient(to right, var(--env-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--env-line) 1px, transparent 1px);
+  background-size: clamp(56px, 8vw, 120px) clamp(56px, 8vw, 120px);
+}
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+/* ── Shapes derived from the logo ─────────────────────────────── */
+@utility clip-diamond {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ═══ Page transitions (React <ViewTransition>, see components/motion/PageTransition) ═══ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: 420ms var(--ease-quart) both page-out;
+}
+::view-transition-new(.page-in) {
+  animation: 760ms var(--ease-expo) 160ms both page-in;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2.5vh) scale(0.985);
+    filter: blur(6px);
+  }
+}
+@keyframes page-in {
+  from {
+    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    transform: translateY(6vh);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ═══ Reveal pre-state: hidden only when JS runs AND motion is allowed (no flash, no-JS safe) ═══ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-reveal-ready]) {
+    opacity: 0;
+  }
+}
+
+/* ═══ Intro loader (see components/shared/IntroLoader) ═══ */
+.intro-loader {
+  display: none;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-intro-seen]) .intro-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: var(--color-void);
+    pointer-events: none;
+    animation: intro-lift 0.9s var(--ease-quart) 0.75s both;
+  }
+}
+.intro-loader__nodes {
+  position: relative;
+  width: 72px;
+  height: 120px;
+}
+.intro-loader__nodes span {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--color-bone);
+  translate: -50% 0;
+  rotate: 45deg;
+  animation: intro-node 0.6s var(--ease-expo) calc(var(--i) * 0.06s) both;
+}
+/* cluster of three, then the trail growing downward — as in the logo mark */
+.intro-loader__nodes span:nth-child(1) {
+  top: 0;
+}
+.intro-loader__nodes span:nth-child(2) {
+  top: 18px;
+  left: calc(50% - 18px);
+}
+.intro-loader__nodes span:nth-child(3) {
+  top: 18px;
+  left: calc(50% + 18px);
+}
+.intro-loader__nodes span:nth-child(4) {
+  top: 42px;
+  scale: 0.45;
+}
+.intro-loader__nodes span:nth-child(5) {
+  top: 58px;
+  scale: 0.6;
+}
+.intro-loader__nodes span:nth-child(6) {
+  top: 78px;
+  scale: 0.8;
+}
+.intro-loader__nodes span:nth-child(7) {
+  top: 102px;
+  background: var(--color-volt);
+}
+@keyframes intro-node {
+  from {
+    opacity: 0;
+    translate: -50% -24px;
+  }
+}
+@keyframes intro-lift {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
 }

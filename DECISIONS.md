@@ -19,3 +19,11 @@
 | D-015 | 2026-12-12 | Prettier 3 + tailwind plugin, `eslint-config-prettier`, `@/` import alias enforced by ESLint | Consistent formatting and imports with no lint/format conflicts |
 | D-016 | 2026-12-12 | Analytics env vars are documented but nothing is wired yet | Optional per the brief. A provider (Plausible, or GA4 with consent) will be added only when chosen |
 | D-017 | 2026-12-12 | Keep the `AGENTS.md` that `next dev` generates | Written by Next.js 16.5 itself (verified in `node_modules/next/dist/server/lib/generate-agent-files.js`). It's re-created if removed |
+| D-018 | 2026-12-12 | Page transitions use React 19.3 `<ViewTransition>` on each page, with the header anchored by `view-transition-name` | Native browser feature recommended by the installed Next docs. No JS animation library is needed, and unsupported browsers just navigate instantly |
+| D-019 | 2026-12-12 | Reveal pre-state hidden only under `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` | No flash before hydration, and content stays visible with JS off or reduced motion |
+| D-020 | 2026-12-12 | Modal, Lightbox and menu are native `<dialog>` elements, cleaned up in the native `close` event | Built-in focus trap, inert background and Escape. A single cleanup path also covers Chrome force-closing on repeated Escape |
+| D-021 | 2026-12-12 | Custom cursor is an add-on: never hides the native cursor, fine pointer only, off for reduced motion, toggle saved to localStorage | Brief: "optional… must not disable the standard cursor" |
+| D-022 | 2026-12-12 | 3D render tiers: full / lite (opt-in) / none (poster). three.js only loads through `next/dynamic` with ssr disabled | Keeps phones and low-power devices fast and the initial bundle small. Verified that no three.js is in the initial JS |
+| D-023 | 2026-12-12 | Unbuilt routes appear in the menu as `aria-disabled` "In build" items, not links | Rule: no links that go nowhere |
+| D-024 | 2026-12-12 | Missing imagery uses deterministic generative `PlaceholderArt` with a visible "Placeholder" badge. Demo products are badged "Sample data" | Rules: no stock photos of "employees", and no fictional content presented as fact |
+| D-025 | 2026-12-12 | `font-display-wide` uses width 100 below 768px and 125 above | Width 125 breaks long words such as "ECOSYSTEM" on 375px screens |

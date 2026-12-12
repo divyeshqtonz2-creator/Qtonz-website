@@ -1,60 +1,118 @@
 # Design System — The Living Ecosystem
 
-> Stage 1 implemented the token layer (`src/styles/globals.css`), fonts and logo. The design-foundation stage builds the components.
+> Implemented in Stage 2. Live reference: **`/design-system`** (noindex). Tokens live in `src/styles/globals.css`. The demo manifest `src/lib/design/tokens.ts` is test-locked to it.
 
-## Idea
-Qtonz is presented as a living network: products, people, partners, infrastructure and culture are **nodes**. Throughout the site, a recurring **node-and-filament** motif connects sections. The hero object is derived from the **official Qtonz mark**: a rounded diamond with a trail of diamond nodes flowing out of it. In 3D, the nodes become a living particle trail that assembles into the mark, breathes, reacts to the cursor and opens up on scroll.
+## 1. Idea
+Qtonz is presented as a living network. Products, people, partners, infrastructure and culture are **nodes**, linked by **filaments**. Every visual element comes from the official mark, a rounded diamond with a trail of diamond nodes flowing out of it:
+- **Diamond nodes**: bullets, loaders, particles, the cursor's world, menu map
+- **Filaments**: grid lines, menu map links, 3D lines
+- **The open diamond**: menu reveal, image masks, the 3D object
 
-## Logo (official, supplied 2026-12-12)
-- Source: `Qtonz Logo.svg`, stored unmodified as `public/brand/qtonz-logo-original.svg`. White artwork (`#fff`).
-- The original file's artwork sits outside its viewBox, so it renders blank. The corrected copies `qtonz-logo.svg` (stacked lockup), `qtonz-mark.svg` and `qtonz-wordmark.svg` change **only the viewBox**. Paths, proportions and colour are untouched.
-- Use the `<Logo variant="lockup|mark|wordmark" />` component. It masks the SVG and fills it with `currentColor`: white (original) on dark sections, `ink` on light editorial sections. The accent colour is used only for decorative brand moments.
-- Clear space: at least the height of one mark node around the logo. Never stretch, recolour with gradients, or rebuild it as text.
+The site alternates **dark immersive** environments (hero, motion, infrastructure, leadership) with **light editorial** ones (intro, products, insights).
 
-## Colour
-| Token | Hex | Use |
+## 2. Logo
+- **Original:** `public/brand/qtonz-logo-original.svg`, unmodified, white (`#fff`).
+- **Corrected copies** (viewBox only): `qtonz-logo.svg` (lockup), `qtonz-mark.svg`, `qtonz-wordmark.svg`.
+- **Usage:** `<Logo variant="lockup|mark|wordmark" className="h-8" />` renders as a `currentColor` mask: white on dark, ink on light. Pass `label=""` inside an already-labelled link.
+- **Rules:** never stretch, add gradients, rebuild as text or alter shapes. Clear space is one node height.
+- **3D:** `src/components/three/markGeometry.ts` holds the mark measured into 3D coordinates.
+
+## 3. Colour
+| Group | Token | Hex | Role |
+|---|---|---|---|
+| Primary | `void` | #050607 | Deepest background, overlays, menu |
+| | `ink` | #0A0B0D | Base dark environment |
+| | `charcoal` | #15171B | Raised dark surfaces |
+| | `graphite` | #24272D | Dividers, quiet fills |
+| | `steel` | #3A3F47 | Strong lines on dark |
+| Secondary | `mist` | #8B9099 | Secondary text on dark (AA, 6.4:1) |
+| | `fog` | #C9CCD1 | Soft text on dark |
+| | `stone` | #E4E2DA | Light dividers |
+| | `bone` | #F3F2ED | Light editorial environment |
+| | `paper` | #FAFAF7 | Raised light surfaces |
+| Accent | `volt` | #C8F43A | Signature: active, alive, primary CTA (ink on volt is AAA) |
+| | `volt-deep` | #8FB514 | Volt marks on light |
+| | `pulse` | #2F6BFF | Electric blue: data, infrastructure, links |
+| | `pulse-deep` / `pulse-soft` | #1838A8 / #8FB0FF | Blue text on light / on dark |
+| | `signal` | #FFB547 | Beta, pending, **placeholder** |
+| | `danger` | #FF5A4F | Errors, destructive actions |
+
+**Semantic, theme-aware tokens:** `bg`, `fg`, `muted`, `line`, `raised`, `accent`, `accent-fg`. Switch them for a whole subtree with `.theme-dark` or `.theme-light` (`<Section theme="light">`). In light sections the accent inverts (ink with volt text), so volt never sits on bone as text.
+**Rules:** one accent per viewport moment. Glow only on the 3D object and focus states. Body text contrast is at least 4.5:1, and core pairings are unit-tested (`tests/unit/design-tokens.test.ts`).
+Accents are provisional until Qtonz confirms brand colours. The logo is monochrome.
+
+## 4. Typography
+| Role | Font | Notes |
 |---|---|---|
-| `ink` | `#0A0B0D` | Immersive sections, base background |
-| `charcoal` | `#15171B` | Raised dark surfaces |
-| `graphite` | `#24272D` | Lines, borders on dark |
-| `mist` | `#8B9099` | Secondary text, meta |
-| `bone` | `#F3F2ED` | Editorial light sections, primary text on dark |
-| `volt` | `#C8F43A` | Signature accent (sparingly: active states, key words, the cursor) |
-| `pulse` | `#2F6BFF` | Electric blue: links, data/infra highlights, 3D rim light |
+| Display | **Archivo** variable, width axis 62–125 | `font-display-wide` (125, or 100 on phones so long words never break), `font-display-normal`, `font-display-condensed` |
+| Text | **Inter** variable | Body and UI |
+| Mono | **JetBrains Mono** | `text-label-mono`: indices, meta, buttons |
 
-Rules: at most **one accent per viewport moment**. Glow only on the hero object and focused states. Alternate **dark immersive** sections (hero, infrastructure, leadership) with **light editorial** ones (intro, products, insights). Text contrast is ≥ 4.5:1 for body and ≥ 3:1 for large display.
-The official logo is monochrome white, so it doesn't constrain the palette. `volt` and `pulse` remain provisional until Qtonz confirms brand colours.
+Fluid scale (360 → 1600px): `display-2xl` 64→240px (short words only) · `display-xl` 52→176 · `display-lg` 42→120 · `display-md` 32→76 · `heading` 24→40 · `subheading` 19→26 · `lead` 18→22 · `body` 16→17 · `label` 11px mono, tracked 0.24em. Display sizes have tightened leading (0.84–0.98) and negative tracking. Utility `text-outline` gives outlined numerals.
 
-## Typography
-- **Display:** Archivo, a variable font with a width axis (`wdth` 62–125, loaded via `next/font`). Utilities: `font-display-wide` and `font-display-condensed`. The width animates on reveal and hover.
-- **Text:** Inter (variable), for highly legible body copy.
-- **Mono:** JetBrains Mono, for section indices (`01 / PRODUCTS`), meta and labels.
-- Fluid scale via `clamp()`: display runs from 3.5rem to 12rem, and body from 1rem to 1.125rem with a 1.6 line height.
+## 5. Space, radius, depth
+- **Spacing:** Tailwind's 4px scale, plus `gutter` clamp(20–56px), `section` clamp(96–224px), `section-sm`, and `header` 88px.
+- **Grid:** `grid-site` / `<Grid><Col span={{base,md,lg}} start={{md,lg}}>`, 4 → 8 → 12 columns. Use asymmetric spans and offsets.
+- **Radius:** `xs` 2 · `sm` 6 · `md` 12 · `lg` 20 · `xl` 32 · `2xl` 48 · pill. The logo's soft diamond corners justify mid radii. Editorial blocks stay sharp.
+- **Shadows:** `e1`–`e3` (light elevation), `deep` (dark overlays), `glow-volt`, `glow-pulse` (focus/hover moments only).
 
-## Layout & spacing
-12-column fluid grid, 4px base unit, section rhythm `clamp(6rem, 14vw, 14rem)`. Asymmetric compositions are encouraged. Each section uses a **different composition** (no repeated card grids):
-- Products: sticky split-screen showcase
-- Partners: constellation
-- Infrastructure: explorer with panel
-- Culture: masonry + horizontal reel + year timeline
-- Leadership: cinematic portrait strip
-- Insights: editorial magazine grid
+## 6. Gradients and surfaces
+`bg-aurora` (blue/volt light falling on matter) · `bg-horizon` (vertical dusk) · `bg-volt-sheen` · `bg-fade-ink` · `bg-grid-lines` · `bg-noise` (texture overlay) · `clip-diamond`.
+Surfaces: `surface-glass` (floating UI over imagery only), `surface-metal` (hardware and infrastructure accents), `surface-raised` (default container). No glassmorphism everywhere and no rainbow gradients.
 
-## Motion language
-| Pattern | Where |
+## 7. Components (`src/components`)
+| Component | Notes |
 |---|---|
-| Masked line reveals + width-axis morph | Section headlines |
-| Scroll-scrubbed 3D transform | Hero → intro |
-| Sticky pinned showcase | Products |
-| Horizontal scroll reel | Culture |
-| Node-link draw-on | Partners, journey timeline |
-| Magnetic hover | Primary buttons, nav items |
-| Contextual cursor label ("VIEW PRODUCT", "EXPLORE", "OPEN") | Desktop fine pointers only. The native cursor is never hidden |
+| `ui/Button`, `TextLink` | primary / secondary / ghost / inverse · sm / md / lg · sliding arrow · `magnetic` · `cursor` label · Link or button (type="button" default) · external links announce "opens in a new tab" |
+| `ui/Badge` | status tones mirror `ProductStatus`. `placeholder` tone flags non-final content |
+| `ui/Tooltip` | hover **and** focus, Escape, `aria-describedby` on the trigger |
+| `ui/Modal` | native `<dialog>`: focus trap and restore, inert background, Escape, backdrop click, scroll lock, `@starting-style` animation. Also handles browser force-close |
+| `ui/SectionHeading` | scrambling index + kinetic title + intro; `stack` / `split` layouts |
+| `ui/Loader` | `NodeLoader` (the mark's trail pulsing), `Spinner`, `Skeleton` |
+| `layout/Section`, `Container`, `Grid`/`Col`, `SiteFooter`, `SiteShell` | environments and responsive layout |
+| `media/MediaFrame` | fixed aspect ratio (no CLS), next/image, video, mask reveal, hover zoom, automatic **Placeholder** badge |
+| `media/PlaceholderArt` | deterministic generative node art, the **only** stand-in for missing imagery (never stock photos) |
+| `media/Gallery` | `mosaic` (asymmetric 6-beat rhythm) / `masonry` / `reel` (horizontal snap). Tiles are real buttons |
+| `media/Lightbox` | full screen, ←/→, swipe, prev/next, counter, captions, video controls, focus returns to the thumbnail |
+| `products/ProductPreview` | `row` (editorial index line, accent flood, hover visual) / `feature` (split showcase). Each product has its own accent |
+| `navigation/SiteHeader` | fixed, `mix-blend-difference`, hides on scroll down, anchored during page transitions |
+| `navigation/FullscreenMenu` | see §9 |
+| `shared/IntroLoader` | see §8 |
 
-Easing `cubic-bezier(.16,1,.3,1)`. Durations: 200ms for micro, 600–900ms for reveals, under 700ms for page transitions. **Reduced motion:** no scrubbing, parallax, 3D or cursor; content appears with simple fades.
+## 8. Motion system (`src/lib/motion`, `src/components/motion`)
+GSAP 3.15 + ScrollTrigger + SplitText, all registered once in `lib/motion/gsap.ts`. `useGSAP` handles cleanup on unmount. Tokens are in `lib/motion/tokens.ts`: ease `expo.out` / `power4.inOut`, durations 0.2 / 0.6 / 0.9 / 1.4s.
 
-## Components (Stage 3)
-Button (primary / ghost / magnetic), Link, SectionHeader (index + kinetic title), MediaFrame (image/video with mask reveal + placeholder flag), Modal, Lightbox (keyboard, captions, video), FullscreenMenu, Footer, Loader, PageTransition, Cursor, EmptyState, Tag/Filter chips, Badge (product status).
+| Need | Component |
+|---|---|
+| Smooth scroll | `SmoothScroll`: Lenis on the GSAP ticker, synced with ScrollTrigger, off for reduced motion |
+| Entrance / scroll reveal / stagger | `Reveal` (`rise` / `fade` / `blur` / `scale`, `stagger`) |
+| Kinetic typography | `KineticText` (SplitText masked lines/words/chars + width-axis morph, screen-reader safe), `KineticHover` (per-char width wave), `ScrambleText` (glyph decode), `Marquee` (CSS ticker) |
+| Image masking | `MaskReveal` (`up` / `down` / `left` / `right` / `diamond`) |
+| Parallax | `Parallax` (`speed` −1…1, scrubbed) |
+| Magnetic | `Magnetic` (fine pointers only) |
+| Page transitions | `PageTransition`: React 19.3 `<ViewTransition>` + browser View Transitions. The old page lifts and blurs out, the new page wipes up. Header anchored. Back/forward stay instant |
+| Scroll lock | `lockScroll` / `unlockScroll` (ref-counted, Lenis-aware) |
+| Intro | `IntroLoader`: CSS-only, about 1.4s, `pointer-events:none`, once per session, skipped for reduced motion |
 
-## Admin UI
-A separate, calm system: dark sidebar, light content canvas, the same type family, `volt` for primary actions, clear status badges (Draft / In review / Scheduled / Published / Archived).
+**No flash before hydration:** reveal targets carry `data-reveal`. CSS hides them only under `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` until the component marks them ready. Content stays visible with JS off.
+**Reduced motion:** no smooth scroll, reveals, parallax, magnetic, cursor, 3D, intro, or view-transition animation. Content appears immediately. A global CSS net shortens any remaining animation.
+**Restraint:** animate selected moments, not every element.
+
+## 9. Navigation
+A full-screen `<dialog>`. It opens with a **diamond clip-path expanding from the Menu button**, then staggered kinetic links and an **ecosystem map** (desktop) whose nodes light up per hovered item. Keyboard: focus moves in, Escape closes, focus returns to the trigger, background is inert, scroll locks. Routes that aren't built yet appear as `aria-disabled` "In build" items, never dead links (`src/config/navigation.ts` → `available`). The footer holds the interactive-cursor toggle. Mobile uses a stacked list sized to fit long labels.
+
+## 10. Interactive cursor
+`CursorProvider`: a trailing ring that morphs into a volt label pill over `data-cursor="View product | Explore | Open | …"` and a soft ring over links and buttons. **The native cursor is never hidden.** It's active only for `(hover:hover) and (pointer:fine)` without reduced motion. Visitors can turn it off (menu footer or demo page), and the preference persists in localStorage.
+
+## 11. 3D foundation (`src/components/three`)
+- `capabilities.ts`: **full** (auto), **lite** (phones, low memory/cores, Save-Data: poster + "Load interactive 3D" opt-in, DPR ≤ 1.25, a third of the particles) or **none** (no WebGL2 or reduced motion: static poster). Detected once and cached.
+- `CanvasShell`: R3F canvas sized to its parent, DPR caps, adaptive performance, **renders only while on screen**, error boundary plus WebGL-context-loss fallback, studio reflections via `RoomEnvironment` (no HDR download).
+- `Scene3D`: tier-aware wrapper. Three.js and R3F load as a **separate lazy chunk** (verified absent from initial JS).
+- `MarkPoster`: zero-JS static fallback built from the official mark.
+- `EcosystemTestScene`: **Stage 2 test only.** Metallic ring + instanced diamond nodes (hover raycast → volt), filaments, a GPU-animated diamond particle field, pointer parallax and FPS probe. The real hero gets built in the public-website stage.
+
+## 12. Content honesty in the UI
+Placeholder media always shows a **Placeholder** badge. Demo products show **Sample data**. Unbuilt routes show **In build**. Nothing fictional is presented as Qtonz fact.
+
+## 13. Admin UI (later stage)
+A separate, calm system: dark sidebar, light canvas, the same type family, `volt` for primary actions, and status badges (Draft / In review / Scheduled / Published / Archived).

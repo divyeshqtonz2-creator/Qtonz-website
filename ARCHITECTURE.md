@@ -27,6 +27,7 @@ src/
   app/
     layout.tsx       root: fonts, metadata, viewport                            ✅
     error.tsx · global-error.tsx · not-found.tsx · loading.tsx                  ✅
+    (public)/design-system  living design-system demo (noindex)                ✅
     (public)/        layout (SiteShell) + pages: products/[slug], partners,     ✅ shell · ⏳ pages
                      infrastructure, culture/[slug], leadership/[slug],
                      insights/[slug], about, contact, legal/*
@@ -34,15 +35,26 @@ src/
     api/health       DB connectivity check                                      ✅
     api/…            media upload/serve, contact, preview                       ⏳
   components/
-    layout/          Container, SkipLink, SiteShell                             ✅
-    shared/          Logo (official artwork via CSS mask)                       ✅
-    navigation/ motion/ three/ forms/ sections/ admin/                          ⏳
+    layout/          Container, SkipLink, SiteShell, Section, Grid, SiteFooter  ✅
+    shared/          Logo, IntroLoader, InlineScript                            ✅
+    ui/              Button, Badge, Tooltip, Modal, SectionHeading, Loader      ✅
+    motion/          Reveal, KineticText/Hover, Scramble, Mask, Parallax, …     ✅
+    navigation/      SiteHeader, FullscreenMenu                                 ✅
+    cursor/          CursorProvider (optional label cursor)                     ✅
+    media/           MediaFrame, Gallery, Lightbox, PlaceholderArt              ✅
+    products/        ProductPreview                                             ✅
+    three/           capabilities, CanvasShell, Scene3D, MarkPoster, test scene ✅
+    forms/ sections/ admin/                                                     ⏳
+  config/            navigation.ts (primary nav + availability)                 ✅
+  hooks/             useMediaQuery / useReducedMotion / useFinePointer          ✅
   lib/
     env.ts           Zod-validated, lazily parsed server env + public env       ✅
     database/        prisma.ts → db() lazy singleton                            ✅
     permissions/     role → capability model                                    ✅
     validations/     common.ts (slug, http URL, status…) · per-type schemas     ✅ · ⏳
     seo/             site.ts (brand constants, absoluteUrl)                     ✅
+    motion/          GSAP registration, motion tokens, Lenis + scroll lock      ✅
+    design/          token manifest (test-locked to globals.css)                ✅
     utils/           cn, slugify                                                ✅
     auth/ storage/                                                              ⏳
   generated/prisma   Prisma client output (gitignored, built on install)

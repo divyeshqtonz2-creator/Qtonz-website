@@ -12,7 +12,8 @@ const ASSETS: Record<Variant, { src: string; ratio: string }> = {
 /**
  * Official Qtonz logo. Rendered as a CSS mask of the untouched brand SVG so it inherits
  * `currentColor`: white (original) on dark sections, ink on light editorial sections.
- * Size it with a height class, e.g. `className="h-8"`.
+ * Size it with a height class, e.g. `className="h-8"`. Pass label="" when it sits inside
+ * an already-labelled link (it is then hidden from assistive tech).
  */
 export function Logo({
   variant = "wordmark",
@@ -26,8 +27,7 @@ export function Logo({
   const { src, ratio } = ASSETS[variant];
   return (
     <span
-      role="img"
-      aria-label={label}
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       className={cn("inline-block bg-current", className)}
       style={{
         aspectRatio: ratio,

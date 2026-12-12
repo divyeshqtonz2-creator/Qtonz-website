@@ -1,0 +1,266 @@
+"use client";
+
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef, useState } from "react";
+import {
+  AdditiveBlending,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  Float32BufferAttribute,
+  type Group,
+  type InstancedMesh,
+  type LineSegments,
+  Object3D,
+  ShaderMaterial,
+  Vector3,
+} from "three";
+import { MARK_NODES, markRingPath } from "@/components/three/markGeometry";
+
+/**
+ * Stage-2 3D TEST SCENE (not the final hero): the Qtonz mark as a living object —
+ * metallic diamond nodes + ring, filaments, and a diamond-particle field.
+ * Exercises: rendering, instancing, custom shaders, pointer parallax, raycast hover,
+ * per-frame animation and FPS reporting.
+ */
+const VOLT = new Color("#c8f43a");
+
+/** Seeded PRNG — keeps renders pure and the particle layout stable between mounts. */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const BONE = new Color("#e9e8e2");
+
+function MarkNodes({ onHover }: { onHover: (i: number | null) => void }) {
+  const mesh = useRef<InstancedMesh>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const dummy = useMemo(() => new Object3D(), []);
+  const scales = useRef(MARK_NODES.map(() => 1));
+  const tmp = useMemo(() => new Color(), []);
+
+  useFrame(({ clock }) => {
+    const m = mesh.current;
+    if (!m) return;
+    const t = clock.elapsedTime;
+    MARK_NODES.forEach((n, i) => {
+      const target = hovered === i ? 1.35 : 1;
+      scales.current[i]! += (target - scales.current[i]!) * 0.12;
+      const breathe = 1 + Math.sin(t * 1.4 + i * 0.7) * 0.04;
+      dummy.position.set(n.x, n.y + Math.sin(t * 0.9 + i) * 0.015, Math.sin(t * 0.6 + i * 1.3) * 0.05);
+      dummy.rotation.set(0, t * 0.25 + i * 0.4, Math.PI / 4);
+      dummy.scale.setScalar(n.size * 0.72 * scales.current[i]! * breathe);
+      dummy.updateMatrix();
+      m.setMatrixAt(i, dummy.matrix);
+      m.setColorAt(
+        i,
+        tmp.copy(BONE).lerp(VOLT, hovered === i ? 1 : n.role === "trail" && i === MARK_NODES.length - 1 ? 0.85 : 0),
+      );
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, undefined, MARK_NODES.length]}
+      onPointerMove={(e) => {
+        e.stopPropagation();
+        const id = e.instanceId ?? null;
+        if (id !== hovered) {
+          setHovered(id);
+          onHover(id);
+        }
+      }}
+      onPointerOut={() => {
+        setHovered(null);
+        onHover(null);
+      }}
+    >
+      {/* octahedron = 3D diamond node */}
+      <octahedronGeometry args={[1, 0]} />
+      <meshPhysicalMaterial
+        metalness={0.85}
+        roughness={0.18}
+        clearcoat={1}
+        clearcoatRoughness={0.1}
+        envMapIntensity={1.4}
+      />
+    </instancedMesh>
+  );
+}
+
+function MarkRing() {
+  const curve = useMemo(
+    () =>
+      new CatmullRomCurve3(
+        markRingPath(10).map(([x, y]) => new Vector3(x, y, 0)),
+        false,
+        "catmullrom",
+        0.05,
+      ),
+    [],
+  );
+  return (
+    <mesh>
+      <tubeGeometry args={[curve, 220, 0.075, 18, false]} />
+      <meshPhysicalMaterial color="#cfd3da" metalness={1} roughness={0.22} clearcoat={0.6} envMapIntensity={1.2} />
+    </mesh>
+  );
+}
+
+/** Thin glowing filaments linking cluster → trail → particles (the "ecosystem"). */
+function Filaments({ count = 70 }) {
+  const ref = useRef<LineSegments>(null);
+  const geom = useMemo(() => {
+    const pos: number[] = [];
+    const rand = (s: number) => Math.sin(s * 127.1) * 43758.5453 - Math.floor(Math.sin(s * 127.1) * 43758.5453);
+    for (let i = 0; i < count; i++) {
+      const n = MARK_NODES[i % MARK_NODES.length]!;
+      const r = 1.6 + rand(i + 1) * 2.4;
+      const a = rand(i + 7) * Math.PI * 2;
+      const b = (rand(i + 13) - 0.5) * Math.PI;
+      pos.push(n.x, n.y, 0, Math.cos(a) * Math.cos(b) * r, Math.sin(b) * r * 0.8, Math.sin(a) * Math.cos(b) * r);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    return g;
+  }, [count]);
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.rotation.y = clock.elapsedTime * 0.04;
+  });
+  return (
+    <lineSegments ref={ref} geometry={geom}>
+      <lineBasicMaterial color="#2f6bff" transparent opacity={0.16} blending={AdditiveBlending} depthWrite={false} />
+    </lineSegments>
+  );
+}
+
+/** Diamond-shaped point sprites drifting in a shell around the mark (GPU-animated). */
+function ParticleField({ count = 1400, lite = false }: { count?: number; lite?: boolean }) {
+  const n = lite ? Math.round(count / 3) : count;
+  const geom = useMemo(() => {
+    const pos = new Float32Array(n * 3);
+    const seed = new Float32Array(n);
+    const random = seeded(2026);
+    for (let i = 0; i < n; i++) {
+      const r = 2.2 + random() * 4.5;
+      const th = random() * Math.PI * 2;
+      const ph = Math.acos(2 * random() - 1);
+      pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.7, r * Math.sin(ph) * Math.sin(th) - 1.5], i * 3);
+      seed[i] = random();
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    g.setAttribute("aSeed", new Float32BufferAttribute(seed, 1));
+    return g;
+  }, [n]);
+  const matRef = useRef<ShaderMaterial>(null);
+  const params = useMemo(
+    () =>
+      ({
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 } },
+        vertexShader: /* glsl */ `
+          attribute float aSeed;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying float vSeed;
+          void main() {
+            vec3 p = position;
+            p.y += sin(uTime * 0.35 + aSeed * 40.0) * 0.18;
+            p.x += cos(uTime * 0.25 + aSeed * 30.0) * 0.12;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = (1.5 + aSeed * 4.5) * uPixelRatio * (9.0 / -mv.z);
+            vSeed = aSeed;
+          }`,
+        fragmentShader: /* glsl */ `
+          varying float vSeed;
+          void main() {
+            vec2 uv = gl_PointCoord - 0.5;
+            float d = abs(uv.x) + abs(uv.y);           // diamond, like the mark's nodes
+            if (d > 0.5) discard;
+            vec3 blue = vec3(0.184, 0.42, 1.0);
+            vec3 volt = vec3(0.784, 0.957, 0.227);
+            vec3 col = mix(blue, volt, step(0.93, vSeed));
+            gl_FragColor = vec4(col, (1.0 - d * 2.0) * (0.35 + vSeed * 0.5));
+          }`,
+      }) satisfies ConstructorParameters<typeof ShaderMaterial>[0],
+    [],
+  );
+  useFrame(({ clock, gl }) => {
+    const m = matRef.current;
+    if (!m) return;
+    m.uniforms.uTime!.value = clock.elapsedTime;
+    m.uniforms.uPixelRatio!.value = gl.getPixelRatio();
+  });
+  return (
+    <points geometry={geom}>
+      <shaderMaterial ref={matRef} args={[params]} />
+    </points>
+  );
+}
+
+function FpsProbe({ onFps }: { onFps?: (fps: number) => void }) {
+  const acc = useRef({ frames: 0, time: 0 });
+  useFrame((_, delta) => {
+    acc.current.frames += 1;
+    acc.current.time += delta;
+    if (acc.current.time >= 0.5) {
+      onFps?.(Math.round(acc.current.frames / acc.current.time));
+      acc.current = { frames: 0, time: 0 };
+    }
+  });
+  return null;
+}
+
+export default function EcosystemTestScene({
+  lite = false,
+  onFps,
+  onHover,
+}: {
+  lite?: boolean;
+  onFps?: (fps: number) => void;
+  onHover?: (i: number | null) => void;
+}) {
+  const group = useRef<Group>(null);
+  useFrame(({ pointer, viewport }) => {
+    const g = group.current;
+    if (!g) return;
+    // wide screens: sit right of the headline; narrow: centred
+    const targetX = viewport.aspect > 1.2 ? viewport.width * 0.2 : 0;
+    // portrait: shrink to fit and lift above the headline
+    const targetY = viewport.aspect < 1 ? viewport.height * 0.2 : 0.15;
+    const targetScale = Math.min(1, viewport.width / 3.6);
+    g.position.x += (targetX - g.position.x) * 0.08;
+    g.position.y += (targetY - g.position.y) * 0.08;
+    g.scale.setScalar(g.scale.x + (targetScale - g.scale.x) * 0.08);
+    // pointer parallax (smoothed)
+    g.rotation.y += (pointer.x * 0.45 - g.rotation.y) * 0.05;
+    g.rotation.x += (-pointer.y * 0.25 - g.rotation.x) * 0.05;
+  });
+  return (
+    <>
+      <ambientLight intensity={0.25} />
+      <directionalLight position={[3, 4, 5]} intensity={1.6} />
+      <pointLight position={[-3, -1, -2]} intensity={14} color="#2f6bff" />
+      <pointLight position={[2, -3, 2]} intensity={4} color="#c8f43a" />
+      <group ref={group} position={[0, 0.15, 0]}>
+        <MarkRing />
+        <MarkNodes onHover={(i) => onHover?.(i)} />
+        {!lite ? <Filaments /> : null}
+      </group>
+      <ParticleField lite={lite} />
+      <FpsProbe onFps={onFps} />
+    </>
+  );
+}

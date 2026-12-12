@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
-import { BRAND } from "@/lib/seo/site";
+import { CursorProvider } from "@/components/cursor/CursorProvider";
+import { IntroLoader } from "@/components/shared/IntroLoader";
 import { publicEnv } from "@/lib/env";
+import { BRAND } from "@/lib/seo/site";
 import "@/styles/globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
@@ -26,8 +28,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable}`}>
-      <body className="bg-ink font-sans text-bone antialiased">{children}</body>
+    <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+      <body className="bg-ink font-sans text-bone antialiased">
+        <IntroLoader />
+        <CursorProvider>{children}</CursorProvider>
+      </body>
     </html>
   );
 }

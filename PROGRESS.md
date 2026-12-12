@@ -63,7 +63,67 @@
 ### Known issues
 - None open.
 - Note: the portable PostgreSQL doesn't auto-start after a reboot (start command in README).
-- Nothing is committed to git yet.
+- Committed and pushed as `6fb36db`.
+
+## Stage 2 — Qtonz creative design system ✅ (2026-12-12)
+
+### Implemented
+- **Visual identity**: palettes (primary, secondary, accent) plus theme-aware semantic tokens with `.theme-dark` and `.theme-light` environments. Fluid type scale and Archivo width-axis utilities. Spacing, radius, shadows, gradients, and glass, metal and raised surfaces. Details in DESIGN_SYSTEM.md.
+- **Components**: Button/TextLink, Badge, Tooltip, Modal, SectionHeading, NodeLoader/Spinner/Skeleton, Section, Grid/Col, SiteFooter, MediaFrame, PlaceholderArt, Gallery (mosaic/masonry/reel), Lightbox, ProductPreview (row/feature), SiteHeader, FullscreenMenu, IntroLoader.
+- **Motion**: Lenis + GSAP/ScrollTrigger/SplitText setup. Reveal (4 effects plus stagger), KineticText, KineticHover, ScrambleText, Marquee, MaskReveal (5 shapes), Parallax, Magnetic, page transitions (React `<ViewTransition>`), ref-counted scroll lock, and a complete reduced-motion path.
+- **Cursor**: optional desktop label cursor with a toggle saved to localStorage. The native cursor is never hidden.
+- **Navigation**: full-screen dialog menu with a diamond reveal from the button, ecosystem map, keyboard and focus handling, and "In build" states for unbuilt routes.
+- **3D foundation**: render tiers (full/lite/none), lazy R3F canvas (off-screen pause, adaptive DPR, error and context-loss fallback), static poster, and a test scene derived from the logo mark. This is not the final hero.
+- **Demo page**: `/design-system` (noindex) shows every token, component and interaction. The home page links to it.
+
+### Fixed during browser inspection
+- Oversized particles washing out the hero. Point size is now scaled by DPR and distance.
+- The 3D mark collided with the headline. It now offsets right on wide screens, and on portrait screens it lifts and scales.
+- `display-2xl` specimen overflowed (it now uses a short word), and phones broke long words mid-word (`font-display-wide` now uses normal width below 768px).
+- Long menu labels such as "Infrastructure" were clipped (new menu type size and width).
+- The placeholder-art caption was clipped (removed; the visible badge and `aria-label` already label it).
+- On mobile, the 3D opt-in button overlapped the readouts and the poster sat behind the headline. Both moved.
+
+### Files created or modified this stage
+- **Styles and tokens**: `src/styles/globals.css` (rewritten), `src/lib/design/tokens.ts`, `src/lib/utils/contrast.ts`
+- **Motion**: `src/lib/motion/{tokens,gsap,scroll}.ts`, `src/hooks/useMediaQuery.ts`, `src/components/motion/{SmoothScroll,Reveal,KineticText,KineticHover,Magnetic,Parallax,MaskReveal,ScrambleText,Marquee,PageTransition}.tsx`
+- **UI**: `src/components/ui/{icons,Button,Badge,Tooltip,SectionHeading,Loader,Modal}.tsx`, `src/components/cursor/CursorProvider.tsx`
+- **Layout**: `src/components/layout/{Section,Grid,SiteFooter}.tsx`, `SiteShell.tsx` (modified)
+- **Media and products**: `src/components/media/{PlaceholderArt,MediaFrame,Gallery,Lightbox,types}.tsx|ts`, `src/components/products/ProductPreview.tsx`
+- **Navigation**: `src/config/navigation.ts`, `src/components/navigation/{SiteHeader,FullscreenMenu}.tsx`
+- **Shared**: `src/components/shared/{InlineScript,IntroLoader}.tsx`, `Logo.tsx` (modified: `label=""` makes it decorative)
+- **3D**: `src/components/three/{capabilities,markGeometry}.ts`, `{CanvasShell,EcosystemTestScene,MarkPoster,Scene3D}.tsx`
+- **App**: `src/app/layout.tsx` (modified), `src/app/(public)/page.tsx` (modified), `src/app/(public)/design-system/{page.tsx,_demo/*}`
+- **Tests**: `tests/unit/design-tokens.test.ts`, `tests/e2e/design-system.spec.ts`
+- **Docs**: DESIGN_SYSTEM, PROGRESS, DECISIONS, ARCHITECTURE, IMPLEMENTATION_PLAN
+- Removed placeholder `.gitkeep` files in `components/{motion,navigation,three}`
+
+### Test results
+| Check | Result |
+|---|---|
+| `tsc --noEmit` · `eslint .` · `prettier --check` | ✅ clean (`npm run check`) |
+| Vitest | ✅ 18/18 (adds token manifest ↔ CSS sync and WCAG contrast pairings) |
+| `next build` | ✅ `/` and `/design-system` prerendered static |
+| Playwright (desktop + Pixel 7) | ✅ 33 passed, 1 skipped (cursor test is desktop-only by design). Covers all 10 sections, no overflow, sample/placeholder labels, menu open/Escape/focus return/scroll lock/Home navigation, lightbox keys/buttons/focus return, modal, tooltip via keyboard, no dead links, 3D tier per device, reduced motion (no canvas/cursor/intro, content visible), cursor labels, home → design system |
+| Real-GPU performance (headed Chrome, RTX 3050, 1440×900) | ✅ 3D scene at a steady **60 fps** (8 samples, min 60) |
+| Bundle | ✅ three.js absent from the initial JS of both pages (lazy chunk only) |
+| Visual inspection in browser | ✅ desktop, tablet-width and 375px mobile. Hero, all sections, menu, lightbox, 3D opt-in |
+
+### Acceptance criteria
+- ✅ Visual identity defined and tokenised · ✅ editorial asymmetric language, dark and light environments
+- ✅ Reusable components listed in the brief · ✅ motion system including reduced-motion alternatives
+- ✅ Optional desktop cursor with labels, native cursor kept · ✅ full-screen navigation (desktop and mobile)
+- ✅ R3F foundation: rendering, responsive canvas, pointer interaction, performance tiers, loading, mobile and error fallbacks (full hero deferred, as instructed)
+- ✅ Demo page built and inspected in a real browser · ✅ DESIGN_SYSTEM.md updated
+
+### Pending / needs Qtonz input
+- Confirm brand accent colours (`volt` and `pulse` are still provisional).
+- Real photography and video to replace PlaceholderArt.
+
+### Known issues
+- In the embedded preview browser the page is throttled to about 1 fps while the pane is in the background (a browser limit, not the site). Real Chrome measured 60 fps.
+- Browser back/forward intentionally skips the page-transition animation.
+- None beyond the above.
 
 ## Next stage
-**Stage 2 — Design foundation** (proposed; see IMPLEMENTATION_PLAN.md).
+**Stage 3 — Public website** (proposed; see IMPLEMENTATION_PLAN.md). Homepage with the full 3D hero built on this foundation, the listing and detail routes, legal pages, empty states and SEO.
