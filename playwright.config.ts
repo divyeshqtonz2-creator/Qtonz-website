@@ -12,6 +12,9 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
+  // headless Chrome renders WebGL in software, so client navigations to and from the 3D
+  // homepage are slow when many tests run in parallel
+  expect: { timeout: 12_000 },
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: process.env.PW_CHANNEL ?? "chrome" } },
@@ -20,6 +23,8 @@ export default defineConfig({
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
+    // the suite reviews the design with clearly labelled placeholder content
+    env: { SHOW_PLACEHOLDER_CONTENT: "true" },
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

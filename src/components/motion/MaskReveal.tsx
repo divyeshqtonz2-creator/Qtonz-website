@@ -44,7 +44,7 @@ export function MaskReveal({
       if (!el) return;
       el.setAttribute("data-reveal-ready", "");
       if (reduced) return;
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 82%", once: true } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 82%" } });
       tl.fromTo(
         el,
         { clipPath: CLIP_FROM[direction] },

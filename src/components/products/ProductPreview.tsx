@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import type { MediaItem } from "@/components/media/types";
 import { KineticHover } from "@/components/motion/KineticHover";
+import { RouteButton, RouteLink } from "@/components/navigation/RouteLink";
 import { Badge, PRODUCT_STATUS_BADGE } from "@/components/ui/Badge";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
@@ -40,9 +40,9 @@ export function ProductPreview({
   const num = String(index + 1).padStart(2, "0");
   const wrap = (children: ReactNode, className: string) =>
     product.href ? (
-      <Link href={product.href} className={className} data-cursor="View product" style={accent}>
+      <RouteLink href={product.href} label={product.name} className={className} cursor="View product" style={accent}>
         {children}
-      </Link>
+      </RouteLink>
     ) : (
       <div className={className} style={accent}>
         {children}
@@ -73,7 +73,7 @@ export function ProductPreview({
               className="absolute -inset-px -z-10 rounded-xl bg-[var(--product-accent)] opacity-0 blur-3xl transition-opacity duration-700 group-hover/product:opacity-25"
             />
           </>,
-          "group/product relative block lg:col-span-7",
+          "group/product relative block w-full lg:col-span-7",
         )}
         <div className="flex flex-col gap-6 lg:col-span-5" style={accent}>
           <span className="text-label-mono text-muted">Product {num}</span>
@@ -81,6 +81,13 @@ export function ProductPreview({
           {product.tagline ? <p className="max-w-md text-lead text-muted">{product.tagline}</p> : null}
           {meta}
           <span aria-hidden className="h-1 w-16 rounded-full bg-[var(--product-accent)]" />
+          {product.href ? (
+            <div>
+              <RouteButton href={product.href} label={product.name} variant="secondary" arrow>
+                View product
+              </RouteButton>
+            </div>
+          ) : null}
         </div>
       </article>
     );
@@ -103,7 +110,7 @@ export function ProductPreview({
           {product.tagline ? <p className="max-w-lg text-muted">{product.tagline}</p> : null}
         </div>
         <div className="md:col-span-3">{meta}</div>
-        <div className="relative md:col-span-2">
+        <div className="relative max-md:w-2/5 md:col-span-2">
           <div className="transition-all duration-700 ease-expo md:translate-x-6 md:-rotate-3 md:opacity-0 md:group-hover/product:translate-x-0 md:group-hover/product:rotate-0 md:group-hover/product:opacity-100">
             <MediaFrame media={product.media} ratio="4 / 5" caption={false} rounded="rounded-lg" sizes="20vw" />
           </div>
@@ -117,6 +124,6 @@ export function ProductPreview({
         </div>
       </div>
     </>,
-    "group/product relative block border-t border-line py-8 md:py-10",
+    "group/product relative block w-full border-t border-line py-8 md:py-10",
   );
 }

@@ -27,3 +27,10 @@
 | D-023 | 2026-12-12 | Unbuilt routes appear in the menu as `aria-disabled` "In build" items, not links | Rule: no links that go nowhere |
 | D-024 | 2026-12-12 | Missing imagery uses deterministic generative `PlaceholderArt` with a visible "Placeholder" badge. Demo products are badged "Sample data" | Rules: no stock photos of "employees", and no fictional content presented as fact |
 | D-025 | 2026-12-12 | `font-display-wide` uses width 100 below 768px and 125 above | Width 125 breaks long words such as "ECOSYSTEM" on 375px screens |
+| D-026 | 2026-12-12 | Homepage content comes from one layer (`lib/content/home.ts`). Placeholder records appear only when `SHOW_PLACEHOLDER_CONTENT` allows it: default on in development, off in production | Lets the design be reviewed with labelled samples while making it impossible to publish fictional content by default |
+| D-027 | 2026-12-12 | Links to pages that are not built use `RouteLink` / `RouteButton`: a real button that announces "in build". `config/routes.ts` is the registry | Brief: working navigation or clearly defined development behaviour. No dead links, no 404s, and no call-site changes when pages ship |
+| D-028 | 2026-12-12 | Reveal components do not use ScrollTrigger `once: true` | A `once` trigger removes itself during GSAP's refresh loop, which throws when a page mounts while the window is still scrolled far down |
+| D-029 | 2026-12-12 | The hero object is the Stage 2 mark scene promoted to `EcosystemScene`; its seven nodes map to seven site areas | The mark is the Qtonz identity. One scene serves the hero and the design-system demo |
+| D-030 | 2026-12-12 | Global presence uses an abstract dotted globe with no map data and no pins | A map with pins would imply locations that are not verified yet |
+| D-031 | 2026-12-12 | Public layout is `force-dynamic` | The preview flag and (later) published content are read per request, in line with D-006 |
+| D-032 | 2026-12-12 | Playwright `expect` timeout raised to 12s | Headless Chrome renders WebGL in software, so navigations around the 3D homepage are slow under parallel load |

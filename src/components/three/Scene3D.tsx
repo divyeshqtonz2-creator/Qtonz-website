@@ -9,22 +9,14 @@ import { Button } from "@/components/ui/Button";
 /** Lazily loaded canvas + scene — three.js and R3F are split into their own chunk. */
 const LazyEcosystem = dynamic(
   async () => {
-    const [{ default: CanvasShell }, { default: EcosystemTestScene }] = await Promise.all([
+    const [{ default: CanvasShell }, { default: EcosystemScene }] = await Promise.all([
       import("@/components/three/CanvasShell"),
-      import("@/components/three/EcosystemTestScene"),
+      import("@/components/three/EcosystemScene"),
     ]);
-    function Ecosystem({
-      lite,
-      onFps,
-      onHover,
-    }: {
-      lite: boolean;
-      onFps?: (f: number) => void;
-      onHover?: (i: number | null) => void;
-    }) {
+    function Ecosystem({ lite, ...scene }: { lite: boolean } & SceneProps) {
       return (
         <CanvasShell lite={lite} fallback={<MarkPoster />}>
-          <EcosystemTestScene lite={lite} onFps={onFps} onHover={onHover} />
+          <EcosystemScene lite={lite} {...scene} />
         </CanvasShell>
       );
     }
@@ -32,6 +24,17 @@ const LazyEcosystem = dynamic(
   },
   { ssr: false, loading: () => <MarkPoster /> },
 );
+
+export interface SceneProps {
+  /** Play the assembly animation when the scene mounts. */
+  intro?: boolean;
+  /** Mutable scroll progress (0 → 1) written by the host section. */
+  progress?: { current: number };
+  onFps?: (fps: number) => void;
+  onHover?: (i: number | null) => void;
+  /** A node was clicked (index into MARK_NODES). */
+  onSelect?: (i: number) => void;
+}
 
 const subscribe = () => () => {};
 
@@ -41,13 +44,10 @@ const subscribe = () => () => {};
  */
 export function Scene3D({
   className,
-  onFps,
-  onHover,
   onTier,
-}: {
+  ...scene
+}: SceneProps & {
   className?: string;
-  onFps?: (fps: number) => void;
-  onHover?: (i: number | null) => void;
   onTier?: (t: RenderTier) => void;
 }) {
   const tier = useSyncExternalStore<RenderTier | "pending">(subscribe, detectRenderTier, () => "pending");
@@ -58,8 +58,7 @@ export function Scene3D({
 
   let content: React.ReactNode;
   if (tier === "pending") content = <MarkPoster />;
-  else if (tier === "full" || (tier === "lite" && optIn))
-    content = <LazyEcosystem lite={tier === "lite"} onFps={onFps} onHover={onHover} />;
+  else if (tier === "full" || (tier === "lite" && optIn)) content = <LazyEcosystem lite={tier === "lite"} {...scene} />;
   else
     content = (
       <MarkPoster>

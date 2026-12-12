@@ -11,18 +11,30 @@ import {
   type Group,
   type InstancedMesh,
   type LineSegments,
+  type Mesh,
   Object3D,
+  type PointLight,
   ShaderMaterial,
   Vector3,
 } from "three";
 import { MARK_NODES, markRingPath } from "@/components/three/markGeometry";
 
 /**
- * Stage-2 3D TEST SCENE (not the final hero): the Qtonz mark as a living object —
- * metallic diamond nodes + ring, filaments, and a diamond-particle field.
- * Exercises: rendering, instancing, custom shaders, pointer parallax, raycast hover,
- * per-frame animation and FPS reporting.
+ * The Qtonz identity object: the official mark as a living 3D form — a metallic
+ * rounded-diamond ring, seven diamond nodes (three in the cluster, four flowing out as
+ * the trail), filaments and a diamond-particle field.
+ *  - intro: nodes fly in and the ring draws itself
+ *  - pointer: smoothed parallax, a light that follows the pointer, hover + click per node
+ *  - scroll (`progress` 0→1): the object turns, recedes and the trail extends
+ * Used by the homepage hero and the design-system demo.
  */
+export interface SceneMotion {
+  /** 0 → 1 eased intro value (1 when the intro is disabled). */
+  intro: number;
+  /** 0 → 1 scroll progress of the host section. */
+  scroll: number;
+}
+const smooth = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
 const VOLT = new Color("#c8f43a");
 
 /** Seeded PRNG — keeps renders pure and the particle layout stable between mounts. */
@@ -37,7 +49,19 @@ function seeded(seed: number) {
 }
 const BONE = new Color("#e9e8e2");
 
-function MarkNodes({ onHover }: { onHover: (i: number | null) => void }) {
+function MarkNodes({
+  onHover,
+  onSelect,
+  motion,
+}: {
+  onHover: (i: number | null) => void;
+  onSelect?: (i: number) => void;
+  motion: { current: SceneMotion };
+}) {
+  const scatter = useMemo(() => {
+    const r = seeded(77);
+    return MARK_NODES.map(() => [(r() - 0.5) * 7, (r() - 0.5) * 5, -2 - r() * 4] as const);
+  }, []);
   const mesh = useRef<InstancedMesh>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const dummy = useMemo(() => new Object3D(), []);
@@ -48,18 +72,33 @@ function MarkNodes({ onHover }: { onHover: (i: number | null) => void }) {
     const m = mesh.current;
     if (!m) return;
     const t = clock.elapsedTime;
+    const { intro, scroll } = motion.current;
+    let trail = 0;
     MARK_NODES.forEach((n, i) => {
+      const k = n.role === "trail" ? ++trail : 0;
+      // each node arrives slightly after the previous one
+      const e = smooth(intro * 1.6 - i * 0.085);
+      const sc = scatter[i]!;
+      // scroll: cluster spreads, trail flows further out of the ring
+      const hx = n.x * (1 + scroll * 0.9);
+      const hy = n.y + (k ? -scroll * k * 0.32 : scroll * 0.12);
+      // a volt pulse travelling down the trail
+      const pulse = k ? Math.max(0, 1 - Math.abs(((t * 1.1) % 7) - k)) : 0;
       const target = hovered === i ? 1.35 : 1;
       scales.current[i]! += (target - scales.current[i]!) * 0.12;
       const breathe = 1 + Math.sin(t * 1.4 + i * 0.7) * 0.04;
-      dummy.position.set(n.x, n.y + Math.sin(t * 0.9 + i) * 0.015, Math.sin(t * 0.6 + i * 1.3) * 0.05);
-      dummy.rotation.set(0, t * 0.25 + i * 0.4, Math.PI / 4);
-      dummy.scale.setScalar(n.size * 0.72 * scales.current[i]! * breathe);
+      dummy.position.set(
+        sc[0] + (hx - sc[0]) * e,
+        sc[1] + (hy + Math.sin(t * 0.9 + i) * 0.015 - sc[1]) * e,
+        sc[2] + (Math.sin(t * 0.6 + i * 1.3) * 0.05 - sc[2]) * e,
+      );
+      dummy.rotation.set((1 - e) * 3, t * 0.25 + i * 0.4 + (1 - e) * 5, Math.PI / 4);
+      dummy.scale.setScalar(n.size * 0.72 * scales.current[i]! * breathe * (0.2 + 0.8 * e) * (1 + pulse * 0.12));
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
       m.setColorAt(
         i,
-        tmp.copy(BONE).lerp(VOLT, hovered === i ? 1 : n.role === "trail" && i === MARK_NODES.length - 1 ? 0.85 : 0),
+        tmp.copy(BONE).lerp(VOLT, hovered === i ? 1 : Math.max(pulse * 0.9, i === MARK_NODES.length - 1 ? 0.85 : 0)),
       );
     });
     m.instanceMatrix.needsUpdate = true;
@@ -81,6 +120,16 @@ function MarkNodes({ onHover }: { onHover: (i: number | null) => void }) {
       onPointerOut={() => {
         setHovered(null);
         onHover(null);
+        document.body.style.cursor = "";
+      }}
+      onPointerOver={() => {
+        if (onSelect) document.body.style.cursor = "pointer";
+      }}
+      onClick={(e) => {
+        if (!onSelect || e.instanceId === undefined) return;
+        e.stopPropagation();
+        document.body.style.cursor = "";
+        onSelect(e.instanceId);
       }}
     >
       {/* octahedron = 3D diamond node */}
@@ -96,7 +145,16 @@ function MarkNodes({ onHover }: { onHover: (i: number | null) => void }) {
   );
 }
 
-function MarkRing() {
+function MarkRing({ motion }: { motion: { current: SceneMotion } }) {
+  const mesh = useRef<Mesh>(null);
+  useFrame(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const e = smooth(motion.current.intro * 1.25);
+    const total = m.geometry.index?.count ?? 0;
+    // the ring draws itself along its path
+    m.geometry.setDrawRange(0, Math.floor((total * e) / 3) * 3);
+  });
   const curve = useMemo(
     () =>
       new CatmullRomCurve3(
@@ -108,7 +166,7 @@ function MarkRing() {
     [],
   );
   return (
-    <mesh>
+    <mesh ref={mesh}>
       <tubeGeometry args={[curve, 220, 0.075, 18, false]} />
       <meshPhysicalMaterial color="#cfd3da" metalness={1} roughness={0.22} clearcoat={0.6} envMapIntensity={1.2} />
     </mesh>
@@ -223,30 +281,58 @@ function FpsProbe({ onFps }: { onFps?: (fps: number) => void }) {
   return null;
 }
 
-export default function EcosystemTestScene({
+export default function EcosystemScene({
   lite = false,
+  intro = false,
+  progress,
   onFps,
   onHover,
+  onSelect,
 }: {
   lite?: boolean;
+  /** Play the assembly animation on mount. */
+  intro?: boolean;
+  /** Mutable scroll progress (0 → 1) written by the host section. */
+  progress?: { current: number };
   onFps?: (fps: number) => void;
   onHover?: (i: number | null) => void;
+  onSelect?: (i: number) => void;
 }) {
   const group = useRef<Group>(null);
-  useFrame(({ pointer, viewport }) => {
+  const light = useRef<PointLight>(null);
+  const motion = useRef<SceneMotion>({ intro: intro ? 0 : 1, scroll: 0 });
+  const started = useRef<number | null>(null);
+
+  useFrame(({ pointer, viewport, clock }) => {
     const g = group.current;
     if (!g) return;
+    started.current ??= clock.elapsedTime;
+    const m = motion.current;
+    m.intro = intro ? Math.min(1, (clock.elapsedTime - started.current) / 2.6) : 1;
+    m.scroll += ((progress?.current ?? 0) - m.scroll) * 0.12;
+    const e = smooth(m.intro);
+
     // wide screens: sit right of the headline; narrow: centred
-    const targetX = viewport.aspect > 1.2 ? viewport.width * 0.2 : 0;
+    const targetX = viewport.aspect > 1.2 ? viewport.width * 0.26 : 0;
     // portrait: shrink to fit and lift above the headline
-    const targetY = viewport.aspect < 1 ? viewport.height * 0.2 : 0.15;
-    const targetScale = Math.min(1, viewport.width / 3.6);
+    const stacked = viewport.aspect <= 1.2;
+    const targetY = (stacked ? viewport.height * 0.2 : 0.15) + m.scroll * 0.5;
+    // stacked layouts keep the object in the upper part of the stage, clear of the copy
+    const fit = stacked ? Math.min(viewport.width / 3.6, (viewport.height * 0.4) / 2.3) : 0.92;
+    const targetScale = Math.min(1, fit) * (0.9 + 0.1 * e);
     g.position.x += (targetX - g.position.x) * 0.08;
     g.position.y += (targetY - g.position.y) * 0.08;
+    g.position.z += (-m.scroll * 1.6 - g.position.z) * 0.08;
     g.scale.setScalar(g.scale.x + (targetScale - g.scale.x) * 0.08);
-    // pointer parallax (smoothed)
-    g.rotation.y += (pointer.x * 0.45 - g.rotation.y) * 0.05;
-    g.rotation.x += (-pointer.y * 0.25 - g.rotation.x) * 0.05;
+    // pointer parallax (smoothed) + scroll turn + intro spin-in
+    g.rotation.y += (pointer.x * 0.45 + m.scroll * 1.1 - (1 - e) * 1.4 - g.rotation.y) * 0.05;
+    g.rotation.x += (-pointer.y * 0.25 + m.scroll * 0.25 - g.rotation.x) * 0.05;
+
+    const l = light.current;
+    if (l) {
+      l.position.x += ((pointer.x * viewport.width) / 2 - l.position.x) * 0.1;
+      l.position.y += ((pointer.y * viewport.height) / 2 - l.position.y) * 0.1;
+    }
   });
   return (
     <>
@@ -254,9 +340,11 @@ export default function EcosystemTestScene({
       <directionalLight position={[3, 4, 5]} intensity={1.6} />
       <pointLight position={[-3, -1, -2]} intensity={14} color="#2f6bff" />
       <pointLight position={[2, -3, 2]} intensity={4} color="#c8f43a" />
+      {/* follows the pointer so the metal reacts to the visitor */}
+      <pointLight ref={light} position={[0, 0, 1.6]} intensity={5} distance={6} color="#dfe9ff" />
       <group ref={group} position={[0, 0.15, 0]}>
-        <MarkRing />
-        <MarkNodes onHover={(i) => onHover?.(i)} />
+        <MarkRing motion={motion} />
+        <MarkNodes onHover={(i) => onHover?.(i)} onSelect={onSelect} motion={motion} />
         {!lite ? <Filaments /> : null}
       </group>
       <ParticleField lite={lite} />

@@ -58,3 +58,8 @@ The official logo is in `public/brand/`. Use the `<Logo>` component; see DESIGN_
 
 ## Content rules
 Only Qtonz-owned products, verified partners, approved infrastructure info, real events and approved leadership profiles may be published. Missing information stays in **draft** or shows an empty state. Never commit secrets: `.env` is gitignored.
+
+## Placeholder preview
+Until real content is published, the homepage can show clearly labelled sample records for design review. `SHOW_PLACEHOLDER_CONTENT` controls this: it defaults to on in development and **off in production**, where sections show empty states instead. Keep it off on the live site.
+
+Links to pages that are not built yet show an "in build" message. Add a route to `src/config/routes.ts` when its page ships.

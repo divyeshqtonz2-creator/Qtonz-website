@@ -82,3 +82,15 @@ export const publicEnv = {
   plausibleDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",
 };
+
+/**
+ * Preview of clearly labelled placeholder content (sample products, portrait slots…).
+ * On by default in development, OFF by default in production, so fictional sample
+ * records can never be published by accident. Override with SHOW_PLACEHOLDER_CONTENT.
+ */
+export function placeholderPreviewEnabled(source: Record<string, string | undefined> = process.env): boolean {
+  const flag = source.SHOW_PLACEHOLDER_CONTENT?.trim().toLowerCase();
+  if (flag === "true") return true;
+  if (flag === "false") return false;
+  return source.NODE_ENV !== "production";
+}

@@ -44,8 +44,9 @@ src/
     media/           MediaFrame, Gallery, Lightbox, PlaceholderArt              ✅
     products/        ProductPreview                                             ✅
     three/           capabilities, CanvasShell, Scene3D, MarkPoster, test scene ✅
-    forms/ sections/ admin/                                                     ⏳
-  config/            navigation.ts (primary nav + availability)                 ✅
+    sections/home/   the 12 homepage sections                                   ✅
+    forms/ admin/                                                               ⏳
+  config/            navigation.ts · routes.ts (registry of built routes)       ✅
   hooks/             useMediaQuery / useReducedMotion / useFinePointer          ✅
   lib/
     env.ts           Zod-validated, lazily parsed server env + public env       ✅
@@ -55,6 +56,8 @@ src/
     seo/             site.ts (brand constants, absoluteUrl)                     ✅
     motion/          GSAP registration, motion tokens, Lenis + scroll lock      ✅
     design/          token manifest (test-locked to globals.css)                ✅
+    content/         home.ts: homepage content source + placeholder preview     ✅
+    ui/              toast store                                                ✅
     utils/           cn, slugify                                                ✅
     auth/ storage/                                                              ⏳
   generated/prisma   Prisma client output (gitignored, built on install)

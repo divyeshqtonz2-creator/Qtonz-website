@@ -78,6 +78,10 @@ Surfaces: `surface-glass` (floating UI over imagery only), `surface-metal` (hard
 | `navigation/SiteHeader` | fixed, `mix-blend-difference`, hides on scroll down, anchored during page transitions |
 | `navigation/FullscreenMenu` | see §9 |
 | `shared/IntroLoader` | see §8 |
+| `navigation/RouteLink`, `RouteButton` | link when the route exists, otherwise a real button that announces "in build" |
+| `ui/Toaster` | polite status messages (`notify()` from `lib/ui/toast`) |
+| `ui/EmptyState` | honest empty state for sections without published content |
+| `sections/home/*` | the homepage sections (Stage 3) |
 
 ## 8. Motion system (`src/lib/motion`, `src/components/motion`)
 GSAP 3.15 + ScrollTrigger + SplitText, all registered once in `lib/motion/gsap.ts`. `useGSAP` handles cleanup on unmount. Tokens are in `lib/motion/tokens.ts`: ease `expo.out` / `power4.inOut`, durations 0.2 / 0.6 / 0.9 / 1.4s.
@@ -87,6 +91,7 @@ GSAP 3.15 + ScrollTrigger + SplitText, all registered once in `lib/motion/gsap.t
 | Smooth scroll | `SmoothScroll`: Lenis on the GSAP ticker, synced with ScrollTrigger, off for reduced motion |
 | Entrance / scroll reveal / stagger | `Reveal` (`rise` / `fade` / `blur` / `scale`, `stagger`) |
 | Kinetic typography | `KineticText` (SplitText masked lines/words/chars + width-axis morph, screen-reader safe), `KineticHover` (per-char width wave), `ScrambleText` (glyph decode), `Marquee` (CSS ticker) |
+| Scroll-lit text | `ScrubText`: words light up as you scroll through a statement |
 | Image masking | `MaskReveal` (`up` / `down` / `left` / `right` / `diamond`) |
 | Parallax | `Parallax` (`speed` −1…1, scrubbed) |
 | Magnetic | `Magnetic` (fine pointers only) |
@@ -109,7 +114,7 @@ A full-screen `<dialog>`. It opens with a **diamond clip-path expanding from the
 - `CanvasShell`: R3F canvas sized to its parent, DPR caps, adaptive performance, **renders only while on screen**, error boundary plus WebGL-context-loss fallback, studio reflections via `RoomEnvironment` (no HDR download).
 - `Scene3D`: tier-aware wrapper. Three.js and R3F load as a **separate lazy chunk** (verified absent from initial JS).
 - `MarkPoster`: zero-JS static fallback built from the official mark.
-- `EcosystemTestScene`: **Stage 2 test only.** Metallic ring + instanced diamond nodes (hover raycast → volt), filaments, a GPU-animated diamond particle field, pointer parallax and FPS probe. The real hero gets built in the public-website stage.
+- `EcosystemScene`: the Qtonz identity object used by the homepage hero and this demo. Metallic ring + seven instanced diamond nodes, filaments and a GPU-animated diamond particle field. Intro (nodes fly in, ring draws), pointer parallax and a pointer-following light, hover and click per node, scroll response (`progress` 0→1) and an FPS probe.
 
 ## 12. Content honesty in the UI
 Placeholder media always shows a **Placeholder** badge. Demo products show **Sample data**. Unbuilt routes show **In build**. Nothing fictional is presented as Qtonz fact.

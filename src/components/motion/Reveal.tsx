@@ -53,7 +53,7 @@ export function Reveal({
         delay,
         stagger: stagger ? (typeof stagger === "number" ? stagger : STAGGER.items) : 0,
         clearProps: "filter,transform",
-        scrollTrigger: { trigger: el, start, once: true },
+        scrollTrigger: { trigger: el, start },
       });
     },
     { scope: ref, dependencies: [reduced] },

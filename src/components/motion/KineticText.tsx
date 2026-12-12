@@ -59,7 +59,7 @@ export function KineticText({
             ease: EASE.expo,
             delay,
             stagger: STAGGER[splitBy],
-            scrollTrigger: trigger === "scroll" ? { trigger: el, start: "top 88%", once: true } : undefined,
+            scrollTrigger: trigger === "scroll" ? { trigger: el, start: "top 88%" } : undefined,
           });
           return tween;
         },

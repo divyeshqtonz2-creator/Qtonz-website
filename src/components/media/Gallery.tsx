@@ -12,7 +12,7 @@ type Layout = "mosaic" | "masonry" | "reel";
 
 /** Asymmetric mosaic rhythm (repeats every 6 items) — avoids uniform card grids. */
 const MOSAIC = [
-  "md:col-span-7 md:row-span-2",
+  "col-span-2 md:col-span-7 md:row-span-2",
   "md:col-span-5",
   "md:col-span-5",
   "md:col-span-4",
@@ -64,7 +64,7 @@ export function Gallery({
   return (
     <div className={className}>
       {layout === "mosaic" ? (
-        <Reveal stagger className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-6">
+        <Reveal stagger className="grid grid-cols-2 gap-4 md:grid-cols-12 md:gap-6">
           {items.map((m, i) => (
             <div key={i} data-reveal-item className={cn(MOSAIC[i % MOSAIC.length])}>
               {tile(m, i, MOSAIC_RATIO[i % MOSAIC_RATIO.length]!)}

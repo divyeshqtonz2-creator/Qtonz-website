@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import { CursorProvider } from "@/components/cursor/CursorProvider";
 import { IntroLoader } from "@/components/shared/IntroLoader";
+import { Toaster } from "@/components/ui/Toaster";
 import { publicEnv } from "@/lib/env";
 import { BRAND } from "@/lib/seo/site";
 import "@/styles/globals.css";
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-ink font-sans text-bone antialiased">
         <IntroLoader />
         <CursorProvider>{children}</CursorProvider>
+        <Toaster />
       </body>
     </html>
   );

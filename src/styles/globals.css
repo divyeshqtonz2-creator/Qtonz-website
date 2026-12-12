@@ -92,6 +92,8 @@
   --animate-marquee: marquee var(--marquee-duration, 30s) linear infinite;
   --animate-node-pulse: node-pulse 1.4s var(--ease-quart) infinite;
   --animate-float: float 8s ease-in-out infinite;
+  --animate-scroll-hint: scroll-hint 2.2s var(--ease-quart) infinite;
+  --animate-spin-slow: spin-slow 90s linear infinite;
 
   --breakpoint-3xl: 120rem;
 
@@ -112,6 +114,19 @@
     40% {
       opacity: 1;
       transform: rotate(45deg) scale(var(--s, 1));
+    }
+  }
+  @keyframes scroll-hint {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(200%);
+    }
+  }
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
     }
   }
   @keyframes float {

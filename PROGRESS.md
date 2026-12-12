@@ -125,5 +125,70 @@
 - Browser back/forward intentionally skips the page-transition animation.
 - None beyond the above.
 
+## Stage 3 — Qtonz homepage ✅ built, awaiting review (2026-12-12)
+
+### Implemented
+All twelve homepage sections, each with its own layout:
+1. **Hero**: full-screen, headline "We build what moves tomorrow.", supplied description, kinetic type, scroll indicator and Explore button. The 3D object is the Qtonz mark: nodes fly in and the ring draws itself, it follows the pointer, and it turns and extends as you scroll. Each of its seven nodes is one area of the site; hover highlights it and click scrolls there. A matching list of links does the same for keyboard users.
+2. **Introducing Qtonz** (light): a statement that lights up word by word on scroll, the tagline, and the three movements Build / Create / Shape. All copy comes from the supplied description.
+3. **Products** (dark): one large feature presentation plus an editorial index with hover previews, "View product" and "All products".
+4. **Official partners** (light): interactive diamond lattice of partner nodes around the Qtonz mark, with a readout.
+5. **Infrastructure** (dark): layered image previews on a technical grid, link to the full section.
+6. **Life at Qtonz** (light): gallery with year and category filters and the full-screen viewer.
+7. **Leadership** (dark): staggered tall portraits, a swipeable row on phones.
+8. **Insights** (light): lead story plus numbered list, ready for blog data.
+9. **Company journey** (dark): timeline that pins and scrolls sideways on desktop, vertical on phones.
+10. **Global presence** (light): abstract dotted globe with no geography, plus a location list.
+11. **Contact**: full lime field with one large call to action.
+12. **Footer**: navigation, social, legal, company name, back to top.
+
+**Content honesty.** `src/lib/content/home.ts` is the single content source. No verified records exist yet, so it returns clearly flagged placeholders when preview is on (default in development) and nothing when preview is off (default in production), where every section shows an empty state. Controlled by `SHOW_PLACEHOLDER_CONTENT` (D-026).
+
+**In-build behaviour.** Inner pages are not built (as instructed). Every control that points to one is a real button that shows a short message, for example "The products page is in build". `src/config/routes.ts` lists built routes; adding a route there turns those controls into links (D-027).
+
+### Fixed during testing
+- Navigating to another page from the bottom of the long homepage crashed on phones. Cause: GSAP scroll triggers with `once: true` remove themselves while GSAP refreshes other triggers. The option is removed from all reveal components (D-028).
+- 3D mark overlapped the headline on desktop and on near-square screens; headline size and object position rebalanced.
+- Infrastructure heading clipped a long word; timeline titles collided; product and gallery sections were too tall on phones.
+
+### Files created or modified this stage
+- **Sections**: `src/components/sections/home/{Hero,Intro,Products,Partners,PartnersSection,Infrastructure,Culture,CultureSection,Leadership,Insights,Journey,JourneySection,DotGlobe,GlobalPresence,Contact}.tsx`
+- **Content and routing**: `src/lib/content/home.ts`, `src/config/routes.ts`, `src/components/navigation/RouteLink.tsx`, `src/lib/env.ts` (preview flag), `.env.example`
+- **UI and motion**: `src/components/ui/{Toaster,EmptyState}.tsx`, `src/lib/ui/toast.ts`, `src/components/motion/ScrubText.tsx`, `src/components/layout/{BackToTop,SiteFooter}.tsx`
+- **3D**: `EcosystemTestScene.tsx` renamed to `EcosystemScene.tsx` (intro, scroll, pointer light, click), `Scene3D.tsx`
+- **Modified**: `src/app/(public)/{page,layout}.tsx`, `src/app/layout.tsx`, `ProductPreview.tsx`, `Gallery.tsx`, `Reveal.tsx`, `KineticText.tsx`, `MaskReveal.tsx`, `globals.css`, `playwright.config.ts`
+- **Tests**: `tests/unit/home-content.test.ts`, `tests/e2e/home.spec.ts`, `tests/e2e/design-system.spec.ts` (one test updated)
+- **Docs**: PROGRESS, DECISIONS, ARCHITECTURE, DESIGN_SYSTEM, IMPLEMENTATION_PLAN
+
+### Test results
+| Check | Result |
+|---|---|
+| `tsc` · `eslint` · `prettier --check` | ✅ clean |
+| Vitest | ✅ 23/23 (adds preview flag, content layer, route registry) |
+| `next build` | ✅ |
+| Playwright (desktop + Pixel 7) | ✅ 60 passed, 2 skipped (desktop-only tests on mobile), run twice |
+| Console errors on the homepage | ✅ none (asserted in the suite and in headed Chrome) |
+| Frame rate (headed Chrome, RTX 3050, 1440×900) | ✅ hero 61 fps; full-page scroll average 59, minimum 39 |
+| Bundle | ✅ three.js is not in the homepage's initial JS |
+| Production default (preview off) | ✅ no placeholder text in the HTML, empty states shown |
+| Visual inspection | ✅ desktop 1440 and phone 375 |
+
+### Acceptance criteria
+- ✅ All homepage sections implemented · ✅ desktop and mobile responsive · ✅ navigation working
+- ✅ animations working · ✅ 3D hero working · ✅ no console errors
+- ✅ no fabricated company content · ✅ production build passes
+- ⏸ Inner pages not started, as instructed
+
+### Pending / needs Qtonz input
+- Review and approval of the homepage.
+- Real content for every section: products, verified partners with logo approval, infrastructure images, event photos, leadership portraits and profiles, articles, milestones, verified locations, social links.
+- Wording check on section headings and the intro statement ("Qtonz is a product-led technology company…"). They are design copy based on the brief.
+- Brand accent colours are still provisional.
+
+### Known issues
+- On phones the hero shows the static mark with a "Load interactive 3D" button rather than auto-playing (the approved Stage 2 behaviour).
+- The lowest frame rate while scrolling (39 fps) happens for a moment while images reveal.
+
+
 ## Next stage
-**Stage 3 — Public website** (proposed; see IMPLEMENTATION_PLAN.md). Homepage with the full 3D hero built on this foundation, the listing and detail routes, legal pages, empty states and SEO.
+**Stage 4 — Inner public pages** (proposed, only after the homepage is approved): products list and detail, partners, infrastructure, culture, leadership, insights, about, contact and legal pages.

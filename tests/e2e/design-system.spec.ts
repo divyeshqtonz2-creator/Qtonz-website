@@ -155,7 +155,7 @@ test.describe("cursor", () => {
 
 test("home → design system navigation works", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "View the design system" }).click();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Design system" }).click();
   await expect(page).toHaveURL(/\/design-system$/);
   await expect(page.getByRole("heading", { level: 1, name: "The Living Ecosystem" })).toBeAttached();
 });
