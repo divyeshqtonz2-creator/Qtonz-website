@@ -1,0 +1,60 @@
+# Qtonz — The Living Ecosystem
+
+The public website and the **Qtonz Control Center** CMS for Qtonz Infosoft Pvt. Ltd.
+*Trust is Everything.*
+
+> **Status:** Stage 1 (architecture and project foundation) complete. See [PROGRESS.md](PROGRESS.md).
+
+## Docs
+[Project brief](PROJECT_BRIEF.md) · [Implementation plan](IMPLEMENTATION_PLAN.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Database design](DATABASE_DESIGN.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md)
+
+## Stack
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · GSAP/ScrollTrigger · Motion · Three.js / React Three Fiber · PostgreSQL · Prisma 7 · Zod · Tiptap
+
+## Local development
+Requirements: Node ≥ 20.9 (tested on 26.15 LTS) and PostgreSQL ≥ 15.
+
+```powershell
+npm install
+```
+```powershell
+Copy-Item .env.example .env   # then fill in DATABASE_URL and AUTH_SECRET
+```
+```powershell
+npx prisma migrate dev
+```
+```powershell
+npm run db:seed
+```
+```powershell
+npm run dev
+```
+
+Open http://localhost:3000. `GET /api/health` reports database connectivity.
+
+### This machine
+Node and PostgreSQL are portable installs (see DECISIONS D-001). Before working, start the database:
+```powershell
+& "$env:USERPROFILE\tools\pg18\pgsql\bin\pg_ctl.exe" -D "$env:USERPROFILE\tools\pgdata-qtonz" -l "$env:USERPROFILE\tools\pgdata-qtonz\server.log" -o "-p 5433" start
+```
+and put Node on the PATH for the session:
+```powershell
+$env:Path = "$env:USERPROFILE\tools\node-v26.15.0-win-x64;$env:Path"
+```
+
+## Scripts
+| Script | Purpose |
+|---|---|
+| `dev` / `build` / `start` | Next.js |
+| `lint` / `typecheck` / `test` | ESLint · tsc · Vitest |
+| `test:e2e` | Playwright against a production build (run `build` first) |
+| `format` / `format:check` | Prettier |
+| `check` | typecheck + lint + format check + unit tests |
+| `db:migrate` / `db:deploy` / `db:seed` / `db:studio` | Prisma |
+| `admin:create` / `admin:reset-mfa` | Admin CLI (added in Stage 5) |
+
+## Brand assets
+The official logo is in `public/brand/`. Use the `<Logo>` component; see DESIGN_SYSTEM.md → Logo.
+
+## Content rules
+Only Qtonz-owned products, verified partners, approved infrastructure info, real events and approved leadership profiles may be published. Missing information stays in **draft** or shows an empty state. Never commit secrets: `.env` is gitignored.

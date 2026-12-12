@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-832.29 692.32 317.62 365.78" role="img" aria-label="Qtonz">
+  <!-- Derived from the official Qtonz Logo.svg: shapes and colours unchanged; viewBox corrected to the artwork bounds. -->
+  <style>.st0{fill:#fff}</style>
+  <g id="Logo">
+    <g>
+      <path class="st0" d="M-527.33,820.58l-115.61-115.61c-16.87-16.87-44.22-16.87-61.09,0l-115.61,115.61c-16.87,16.87-16.87,44.22,0,61.09l100.66,100.66v-53.67l-72.45-72.45c-2.81-2.81-2.81-7.37,0-10.18l112.86-112.86c2.81-2.81,7.37-2.81,10.18,0l112.86,112.86c2.81,2.81,2.81,7.37,0,10.18l-72.45,72.45v53.67l100.66-100.66c16.87-16.87,16.87-44.22,0-61.09Z"/>
+      <g>
+        <rect class="st0" x="-695.6" y="1004.72" width="44.22" height="44.22" rx="-303.58" ry="-303.58" transform="translate(528.81 776.98) rotate(45)"/>
+        <rect class="st0" x="-690.46" y="952.12" width="33.94" height="33.94" rx="-311.29" ry="-311.29" transform="translate(487.99 760.07) rotate(45)"/>
+        <rect class="st0" x="-685.51" y="910.07" width="24.04" height="24.04" rx="-318.71" ry="-318.71" transform="translate(454.76 746.3) rotate(45)"/>
+        <rect class="st0" x="-683.03" y="876.04" width="19.09" height="19.09" rx="-322.43" ry="-322.43" transform="translate(428.95 735.61) rotate(45)"/>
+        <g>
+          <rect class="st0" x="-695.6" y="791.72" width="44.22" height="44.22" rx="-303.58" ry="-303.58" transform="translate(-772.72 -237.86) rotate(-45)"/>
+          <rect class="st0" x="-735.1" y="828.22" width="44.22" height="44.22" rx="-323.33" ry="-323.33" transform="translate(-810.1 -255.11) rotate(-45)"/>
+          <rect class="st0" x="-656.1" y="828.22" width="44.22" height="44.22" rx="-283.83" ry="-283.83" transform="translate(-786.96 -199.24) rotate(-45)"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

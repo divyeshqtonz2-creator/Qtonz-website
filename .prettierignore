@@ -1,0 +1,8 @@
+node_modules
+.next
+src/generated
+storage
+prisma/migrations
+public/brand
+package-lock.json
+*.md

@@ -1,0 +1,675 @@
+// Qtonz — The Living Ecosystem
+// Relational content model for the public website and the Qtonz Control Center CMS.
+// See DATABASE_DESIGN.md for rationale. Large media binaries live in object storage;
+// only metadata + storage keys live here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  EDITOR
+  AUTHOR
+}
+
+/// Fine-grained grants that can be added to a user on top of their role.
+enum Permission {
+  INQUIRIES_MANAGE
+  MEDIA_MANAGE
+  BLOG_PUBLISH
+}
+
+/// Generic publishing workflow used by most content types.
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Blog posts have a richer editorial workflow.
+enum PostStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProductStatus {
+  IN_DEVELOPMENT
+  BETA
+  LIVE
+  SUNSET
+}
+
+enum CultureCategory {
+  FESTIVALS_CELEBRATIONS
+  SPORTS_COMPETITIONS
+  COMPANY_EVENTS
+  TEAM_ACTIVITIES
+  OFFICE_LIFE
+  BIRTHDAYS_ANNIVERSARIES
+  PRODUCT_LAB_LEARNING
+  SPECIAL_EXPERIENCES
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  EXTERNAL_VIDEO
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  RESOLVED
+  SPAM
+}
+
+enum EmailDelivery {
+  NOT_CONFIGURED
+  SENT
+  FAILED
+}
+
+enum NavLocation {
+  HEADER
+  FOOTER
+  LEGAL
+}
+
+// ─────────────────────────────────────────────────────────────
+// Admin users, sessions, permissions
+// ─────────────────────────────────────────────────────────────
+
+model AdminUser {
+  id                String       @id @default(cuid())
+  email             String       @unique
+  name              String
+  passwordHash      String
+  role              Role         @default(AUTHOR)
+  extraPermissions  Permission[] @default([])
+  isActive          Boolean      @default(true)
+  /// AES-256-GCM encrypted TOTP secret (null = MFA disabled)
+  mfaSecretEnc      String?
+  mfaEnabledAt      DateTime?
+  bio               String?
+  avatarId          String?
+  avatar            MediaAsset?  @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  sessions      AdminSession[]
+  posts         BlogPost[]      @relation("PostAuthor")
+  uploads       MediaAsset[]    @relation("MediaUploader")
+  auditLogs     AuditLog[]
+  inquiryNotes  InquiryNote[]
+}
+
+model AdminSession {
+  id         String    @id @default(cuid())
+  /// SHA-256 of the opaque session token; the raw token only exists in the cookie.
+  tokenHash  String    @unique
+  userId     String
+  user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Fixed-window counters for login / contact form rate limiting (works across instances).
+model RateLimit {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+
+  @@index([windowStart])
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  userId     String?
+  user       AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// e.g. "create", "update", "delete", "publish", "login", "login_failed"
+  action     String
+  /// e.g. "Product", "BlogPost", "AdminUser"
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime   @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Media library
+// ─────────────────────────────────────────────────────────────
+
+model MediaAsset {
+  id           String     @id @default(cuid())
+  kind         MediaKind
+  /// Storage object key (null for EXTERNAL_VIDEO)
+  storageKey   String?    @unique
+  /// Provider URL for EXTERNAL_VIDEO (YouTube / Vimeo / CDN)
+  externalUrl  String?
+  filename     String
+  mimeType     String?
+  sizeBytes    Int?
+  width        Int?
+  height       Int?
+  durationSec  Int?
+  altText      String?
+  caption      String?
+  /// Free-form folder for organisation, e.g. "products/app-name"
+  folder       String?
+  /// Marks development placeholders so they can never be mistaken for real company imagery.
+  isPlaceholder Boolean   @default(false)
+  uploadedById String?
+  uploadedBy   AdminUser? @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // back-relations
+  userAvatars           AdminUser[]           @relation("UserAvatar")
+  productLogos          Product[]             @relation("ProductLogo")
+  productHeroes         Product[]             @relation("ProductHero")
+  productMedia          ProductMedia[]
+  partnerLogos          Partner[]             @relation("PartnerLogo")
+  infraCategoryCovers   InfrastructureCategory[] @relation("InfraCategoryCover")
+  infraItemCovers       InfrastructureItem[]  @relation("InfraItemCover")
+  infraMedia            InfrastructureMedia[]
+  cultureCovers         CultureEvent[]        @relation("CultureCover")
+  eventMedia            EventMedia[]
+  leaderPortraits       LeadershipMember[]    @relation("LeaderPortrait")
+  leaderVideos          LeadershipMember[]    @relation("LeaderVideo")
+  postCovers            BlogPost[]            @relation("PostCover")
+  postOgImages          BlogPost[]            @relation("PostOgImage")
+  milestoneImages       CompanyMilestone[]
+  officeMedia           OfficeLocationMedia[]
+  settingsLogo          SiteSetting[]         @relation("SettingsLogo")
+  settingsOg            SiteSetting[]         @relation("SettingsOg")
+  settingsIntroVideo    SiteSetting[]         @relation("SettingsIntroVideo")
+
+  @@index([kind])
+  @@index([folder])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Products (Qtonz-owned ONLY)
+// ─────────────────────────────────────────────────────────────
+
+model Product {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  name           String
+  tagline        String?
+  summary        String?
+  /// Sanitised HTML from the rich-text editor
+  description    String?
+  benefits       String[]      @default([])
+  category       String?
+  platforms      String[]      @default([])
+  productStatus  ProductStatus @default(LIVE)
+  officialUrl    String?
+  /// Additional store/listing links, e.g. App Store, Google Play
+  storeLinks     Json?
+  demoVideoUrl   String?
+  /// Visual identity for the showcase (hex), editable per product
+  accentColor    String?
+  logoId         String?
+  logo           MediaAsset?   @relation("ProductLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  heroImageId    String?
+  heroImage      MediaAsset?   @relation("ProductHero", fields: [heroImageId], references: [id], onDelete: SetNull)
+  status         PublishStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  displayOrder   Int           @default(0)
+  /// Internal note on verification of ownership / content source (never shown publicly)
+  internalNote   String?
+  seoTitle       String?
+  seoDescription String?
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  features ProductFeature[]
+  media    ProductMedia[]
+
+  @@index([status, displayOrder])
+  @@index([category])
+}
+
+model ProductFeature {
+  id           String  @id @default(cuid())
+  productId    String
+  product      Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  displayOrder Int     @default(0)
+
+  @@index([productId, displayOrder])
+}
+
+/// Screenshots and demo media for a product, ordered.
+model ProductMedia {
+  id           String     @id @default(cuid())
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaId      String
+  media        MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  caption      String?
+  displayOrder Int        @default(0)
+
+  @@index([productId, displayOrder])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Partners (verified official business partners ONLY)
+// ─────────────────────────────────────────────────────────────
+
+model Partner {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  name                String
+  shortDescription    String?
+  relationshipDetails String?
+  category            String?
+  officialUrl         String?
+  partnerPageUrl      String?
+  logoId              String?
+  logo                MediaAsset?   @relation("PartnerLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  /// Must be confirmed before publishing: relationship verified + logo usage approved
+  relationshipVerified Boolean      @default(false)
+  logoUsageApproved    Boolean      @default(false)
+  status              PublishStatus @default(DRAFT)
+  displayOrder        Int           @default(0)
+  seoTitle            String?
+  seoDescription      String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([status, displayOrder])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Infrastructure (approved public-facing information ONLY)
+// ─────────────────────────────────────────────────────────────
+
+model InfrastructureCategory {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  description  String?
+  coverId      String?
+  cover        MediaAsset?   @relation("InfraCategoryCover", fields: [coverId], references: [id], onDelete: SetNull)
+  status       PublishStatus @default(DRAFT)
+  displayOrder Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  items InfrastructureItem[]
+
+  @@index([status, displayOrder])
+}
+
+/// An explorable area, e.g. "Development Zone". Never store IPs, specs or network diagrams.
+model InfrastructureItem {
+  id           String                 @id @default(cuid())
+  slug         String                 @unique
+  categoryId   String
+  category     InfrastructureCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title        String
+  summary      String?
+  description  String?
+  videoUrl     String?
+  coverId      String?
+  cover        MediaAsset?            @relation("InfraItemCover", fields: [coverId], references: [id], onDelete: SetNull)
+  status       PublishStatus          @default(DRAFT)
+  displayOrder Int                    @default(0)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  media InfrastructureMedia[]
+
+  @@index([categoryId, status, displayOrder])
+}
+
+model InfrastructureMedia {
+  id           String             @id @default(cuid())
+  itemId       String
+  item         InfrastructureItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  mediaId      String
+  media        MediaAsset         @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  caption      String?
+  displayOrder Int                @default(0)
+
+  @@index([itemId, displayOrder])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Culture & events (real Qtonz events ONLY)
+// ─────────────────────────────────────────────────────────────
+
+model CultureEvent {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  title          String
+  category       CultureCategory
+  eventDate      DateTime
+  /// Denormalised for fast year filtering
+  year           Int
+  location       String?
+  summary        String?
+  description    String?
+  coverId        String?
+  cover          MediaAsset?     @relation("CultureCover", fields: [coverId], references: [id], onDelete: SetNull)
+  isFeatured     Boolean         @default(false)
+  status         PublishStatus   @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  media EventMedia[]
+
+  @@index([status, eventDate])
+  @@index([year, category])
+}
+
+model EventMedia {
+  id           String       @id @default(cuid())
+  eventId      String
+  event        CultureEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  mediaId      String
+  media        MediaAsset   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  caption      String?
+  displayOrder Int          @default(0)
+
+  @@index([eventId, displayOrder])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Leadership (board members and senior authorities ONLY)
+// ─────────────────────────────────────────────────────────────
+
+model LeadershipMember {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  fullName         String
+  designation      String
+  areaOfLeadership String?
+  shortIntro       String?
+  biography        String?
+  experience       String?
+  responsibilities String[]      @default([])
+  linkedinUrl      String?
+  portraitId       String?
+  portrait         MediaAsset?   @relation("LeaderPortrait", fields: [portraitId], references: [id], onDelete: SetNull)
+  videoId          String?
+  video            MediaAsset?   @relation("LeaderVideo", fields: [videoId], references: [id], onDelete: SetNull)
+  /// Approved animated 3D portrait / presentation URL (e.g. hosted .glb or embed)
+  presentation3dUrl String?
+  isBoardMember    Boolean       @default(true)
+  status           PublishStatus @default(DRAFT)
+  displayOrder     Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, displayOrder])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Insights / Blog
+// ─────────────────────────────────────────────────────────────
+
+model BlogCategory {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String
+  description  String?
+  displayOrder Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  posts BlogPost[]
+}
+
+model BlogTag {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  name      String
+  createdAt DateTime      @default(now())
+
+  posts BlogPostTag[]
+}
+
+model BlogPost {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  title          String
+  subtitle       String?
+  excerpt        String?
+  /// Tiptap JSON document (source of truth for the editor)
+  contentJson    Json?
+  /// Sanitised HTML rendered from contentJson at save time (what the public site renders)
+  contentHtml    String?
+  readingMinutes Int          @default(1)
+  status         PostStatus   @default(DRAFT)
+  /// Public visibility = status in (PUBLISHED, SCHEDULED) AND publishedAt <= now()
+  publishedAt    DateTime?
+  isFeatured     Boolean      @default(false)
+  authorId       String?
+  author         AdminUser?   @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  categoryId     String?
+  category       BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  coverId        String?
+  cover          MediaAsset?  @relation("PostCover", fields: [coverId], references: [id], onDelete: SetNull)
+  seoTitle       String?
+  seoDescription String?
+  ogImageId      String?
+  ogImage        MediaAsset?  @relation("PostOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  /// Random token allowing authorised preview links for unpublished posts
+  previewToken   String?      @unique
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  tags BlogPostTag[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([authorId])
+}
+
+model BlogPostTag {
+  postId String
+  post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Company journey & global presence
+// ─────────────────────────────────────────────────────────────
+
+model CompanyMilestone {
+  id           String        @id @default(cuid())
+  title        String
+  description  String?
+  /// Year is required; month/day optional because historic dates are often approximate.
+  year         Int
+  month        Int?
+  /// Optional verification source (internal only)
+  sourceNote   String?
+  imageId      String?
+  image        MediaAsset?   @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  status       PublishStatus @default(DRAFT)
+  displayOrder Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, year, displayOrder])
+}
+
+model OfficeLocation {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  name            String
+  city            String?
+  country         String
+  /// Only shown when addressApproved is true
+  address         String?
+  addressApproved Boolean       @default(false)
+  description     String?
+  latitude        Float?
+  longitude       Float?
+  isHeadquarters  Boolean       @default(false)
+  status          PublishStatus @default(DRAFT)
+  displayOrder    Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  media OfficeLocationMedia[]
+
+  @@index([status, displayOrder])
+}
+
+model OfficeLocationMedia {
+  id           String         @id @default(cuid())
+  locationId   String
+  location     OfficeLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  mediaId      String
+  media        MediaAsset     @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  caption      String?
+  displayOrder Int            @default(0)
+
+  @@index([locationId, displayOrder])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Contact inquiries
+// ─────────────────────────────────────────────────────────────
+
+model ContactInquiry {
+  id            String        @id @default(cuid())
+  fullName      String
+  email         String
+  companyName   String?
+  phone         String?
+  subject       String
+  message       String
+  inquiryType   String?
+  status        InquiryStatus @default(NEW)
+  emailDelivery EmailDelivery @default(NOT_CONFIGURED)
+  ipHash        String?
+  userAgent     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  notes InquiryNote[]
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model InquiryNote {
+  id        String         @id @default(cuid())
+  inquiryId String
+  inquiry   ContactInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    AdminUser?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime       @default(now())
+
+  @@index([inquiryId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Site settings, navigation, social links
+// ─────────────────────────────────────────────────────────────
+
+/// Singleton row (id = "site"). Typed columns, not a JSON blob.
+model SiteSetting {
+  id                 String      @id @default("site")
+  companyName        String      @default("Qtonz Infosoft Pvt. Ltd.")
+  shortName          String      @default("Qtonz")
+  tagline            String      @default("Trust is Everything.")
+  logoId             String?
+  logo               MediaAsset? @relation("SettingsLogo", fields: [logoId], references: [id], onDelete: SetNull)
+  /// Verified facts only — null until confirmed
+  foundedYear        Int?
+  introHeadline      String?
+  introText          String?
+  philosophyText     String?
+  introVideoId       String?
+  introVideo         MediaAsset? @relation("SettingsIntroVideo", fields: [introVideoId], references: [id], onDelete: SetNull)
+  introVideoUrl      String?
+  contactEmail       String?
+  contactPhone       String?
+  footerText         String?
+  legalEntityInfo    String?
+  privacyPolicyHtml  String?
+  termsHtml          String?
+  // Homepage section visibility
+  showIntro          Boolean     @default(true)
+  showProducts       Boolean     @default(true)
+  showPartners       Boolean     @default(true)
+  showInfrastructure Boolean     @default(true)
+  showCulture        Boolean     @default(true)
+  showLeadership     Boolean     @default(true)
+  showInsights       Boolean     @default(true)
+  showJourney        Boolean     @default(true)
+  showPresence       Boolean     @default(true)
+  // SEO defaults
+  seoTitle           String?
+  seoDescription     String?
+  ogImageId          String?
+  ogImage            MediaAsset? @relation("SettingsOg", fields: [ogImageId], references: [id], onDelete: SetNull)
+  updatedAt          DateTime    @updatedAt
+}
+
+model SocialLink {
+  id           String   @id @default(cuid())
+  platform     String
+  url          String
+  isVisible    Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model NavigationItem {
+  id           String      @id @default(cuid())
+  label        String
+  href         String
+  location     NavLocation @default(HEADER)
+  isVisible    Boolean     @default(true)
+  displayOrder Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([location, displayOrder])
+}
