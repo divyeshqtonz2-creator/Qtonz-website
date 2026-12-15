@@ -18,7 +18,8 @@ export interface Product {
   status: ProductStatus;
   accent: string;
   logo?: MediaItem;
-  cover: MediaItem;
+  /** Wide cover visual. Real products currently have an icon only. */
+  cover?: MediaItem;
   screenshots: MediaItem[];
   features: Array<{ title: string; text: string }>;
   /** Product demonstration video (or its poster while pending). */
@@ -66,6 +67,8 @@ export interface Leader {
   role: string;
   group: "board" | "senior";
   portrait: MediaItem;
+  /** Square head-and-shoulders crop for the round portrait cards. */
+  headshot?: MediaItem;
   bio: string[];
   focus: string[];
   /** Optional approved video introduction. */
@@ -105,6 +108,10 @@ export interface Milestone {
 export interface OfficeLocation {
   name: string;
   detail: string;
+  /** Registered name of the office, shown beside its pin on the globe. */
+  company?: string;
+  /** Where the pin drops on the globe (degrees). Country-level when the city is not confirmed. */
+  coordinates?: { lat: number; lon: number };
   isPlaceholder?: boolean;
 }
 export interface SocialLink {
@@ -115,6 +122,8 @@ export interface SocialLink {
 export interface Fact {
   label: string;
   value: string;
+  /** Makes the value a link (mailto:, tel:, or a web address). */
+  href?: string;
   isPlaceholder?: boolean;
 }
 

@@ -77,7 +77,9 @@ export default async function ProductPage({ params }: Props) {
               </div>
               {product.officialUrl ? (
                 <Button href={product.officialUrl} external arrow magnetic>
-                  Visit the official product
+                  {product.officialUrl.includes("play.google.com")
+                    ? "View on Google Play"
+                    : "Visit the official product"}
                 </Button>
               ) : (
                 <Badge tone="placeholder">Official product link pending</Badge>
@@ -90,17 +92,19 @@ export default async function ProductPage({ params }: Props) {
             aria-hidden
             className="absolute -top-40 right-0 -z-10 size-[60vw] rounded-full bg-[var(--product-accent)] opacity-15 blur-[140px]"
           />
-          <div className="container-site mt-section-sm">
-            <MediaFrame
-              media={product.cover}
-              ratio="16 / 8"
-              reveal="up"
-              rounded="rounded-xl"
-              priority
-              sizes="100vw"
-              caption={false}
-            />
-          </div>
+          {product.cover ? (
+            <div className="container-site mt-section-sm">
+              <MediaFrame
+                media={product.cover}
+                ratio="16 / 8"
+                reveal="up"
+                rounded="rounded-xl"
+                priority
+                sizes="100vw"
+                caption={false}
+              />
+            </div>
+          ) : null}
         </PageHero>
 
         <Section theme="light" aria-labelledby="about-product">
@@ -108,6 +112,23 @@ export default async function ProductPage({ params }: Props) {
             <h2 id="about-product" className="text-label-mono text-muted lg:col-span-4">
               About the product
             </h2>
+            {product.description.length === 0 ? (
+              <dl className="lg:col-span-7" data-product-facts>
+                {[
+                  ["Area", product.category],
+                  ["Platform", product.platforms.join(", ")],
+                  ["Status", status.label],
+                ].map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="flex items-baseline justify-between gap-6 border-t border-line py-5 last:border-b"
+                  >
+                    <dt className="text-label-mono text-muted">{k}</dt>
+                    <dd className="font-display-normal text-subheading font-semibold">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
             <Reveal stagger className="flex flex-col gap-6 lg:col-span-7">
               {product.description.map((p, i) => (
                 <p

@@ -65,7 +65,12 @@ export function CultureArchive({ events, categories }: { events: CultureEvent[];
               <Link href={`/culture/${e.slug}`} data-cursor="View event" className="group block">
                 <MediaFrame
                   media={e.cover}
-                  ratio={RATIOS[i % RATIOS.length]}
+                  // real photographs keep their own shape so nobody is cropped out of a group shot
+                  ratio={
+                    e.cover.type === "image" && e.cover.width && e.cover.height
+                      ? `${e.cover.width} / ${e.cover.height}`
+                      : RATIOS[i % RATIOS.length]
+                  }
                   rounded="rounded-lg"
                   caption={false}
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

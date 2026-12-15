@@ -35,7 +35,7 @@ export interface SceneMotion {
   scroll: number;
 }
 const smooth = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
-const VOLT = new Color("#c8f43a");
+const VOLT = new Color("#ff6a00");
 
 /** Seeded PRNG — keeps renders pure and the particle layout stable between mounts. */
 function seeded(seed: number) {
@@ -168,7 +168,7 @@ function MarkRing({ motion }: { motion: { current: SceneMotion } }) {
   return (
     <mesh ref={mesh}>
       <tubeGeometry args={[curve, 220, 0.075, 18, false]} />
-      <meshPhysicalMaterial color="#cfd3da" metalness={1} roughness={0.22} clearcoat={0.6} envMapIntensity={1.2} />
+      <meshPhysicalMaterial color="#e0894a" metalness={1} roughness={0.22} clearcoat={0.6} envMapIntensity={1.2} />
     </mesh>
   );
 }
@@ -195,7 +195,7 @@ function Filaments({ count = 70 }) {
   });
   return (
     <lineSegments ref={ref} geometry={geom}>
-      <lineBasicMaterial color="#2f6bff" transparent opacity={0.16} blending={AdditiveBlending} depthWrite={false} />
+      <lineBasicMaterial color="#ff8a2a" transparent opacity={0.16} blending={AdditiveBlending} depthWrite={false} />
     </lineSegments>
   );
 }
@@ -247,8 +247,8 @@ function ParticleField({ count = 1400, lite = false }: { count?: number; lite?: 
             vec2 uv = gl_PointCoord - 0.5;
             float d = abs(uv.x) + abs(uv.y);           // diamond, like the mark's nodes
             if (d > 0.5) discard;
-            vec3 blue = vec3(0.184, 0.42, 1.0);
-            vec3 volt = vec3(0.784, 0.957, 0.227);
+            vec3 blue = vec3(1.0, 0.54, 0.16);
+            vec3 volt = vec3(1.0, 0.416, 0.0);
             vec3 col = mix(blue, volt, step(0.93, vSeed));
             gl_FragColor = vec4(col, (1.0 - d * 2.0) * (0.35 + vSeed * 0.5));
           }`,
@@ -338,10 +338,10 @@ export default function EcosystemScene({
     <>
       <ambientLight intensity={0.25} />
       <directionalLight position={[3, 4, 5]} intensity={1.6} />
-      <pointLight position={[-3, -1, -2]} intensity={14} color="#2f6bff" />
-      <pointLight position={[2, -3, 2]} intensity={4} color="#c8f43a" />
+      <pointLight position={[-3, -1, -2]} intensity={14} color="#ff8a2a" />
+      <pointLight position={[2, -3, 2]} intensity={4} color="#ff6a00" />
       {/* follows the pointer so the metal reacts to the visitor */}
-      <pointLight ref={light} position={[0, 0, 1.6]} intensity={5} distance={6} color="#dfe9ff" />
+      <pointLight ref={light} position={[0, 0, 1.6]} intensity={5} distance={6} color="#ffe2c8" />
       <group ref={group} position={[0, 0.15, 0]}>
         <MarkRing motion={motion} />
         <MarkNodes onHover={(i) => onHover?.(i)} onSelect={onSelect} motion={motion} />

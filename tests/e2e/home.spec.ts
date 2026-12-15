@@ -46,18 +46,15 @@ test.describe("homepage", () => {
     await expect(page.locator("#intro")).toBeInViewport({ ratio: 0.2 });
   });
 
-  test("3D hero: desktop renders WebGL, mobile offers the opt-in", async ({ page, isMobile }) => {
+  test("hero: product runway instead of the logo, no 3D canvas", async ({ page }) => {
     await page.goto("/");
-    const stage = page.locator("#top [data-render-tier]");
-    await expect(stage).not.toHaveAttribute("data-render-tier", "pending");
-    const tier = await stage.getAttribute("data-render-tier");
-    if (isMobile) {
-      expect(tier).toBe("lite");
-      await page.getByRole("button", { name: "Load interactive 3D" }).click();
-      await expect(page.locator("#top canvas")).toHaveCount(1, { timeout: 15_000 });
-    } else if (tier === "full") {
-      await expect(page.locator("#top canvas")).toHaveCount(1, { timeout: 15_000 });
-    }
+    const hero = page.locator("#top");
+    const runway = hero.locator("[data-hero-runway]");
+    await expect(runway).toHaveAttribute("aria-hidden", "true");
+    await expect.poll(() => runway.locator("img").count()).toBeGreaterThan(20);
+    await expect(hero.locator("canvas")).toHaveCount(0);
+    await expect(hero.locator("[data-render-tier]")).toHaveCount(0);
+    await expect(hero.getByRole("button", { name: "Our products" })).toBeVisible();
   });
 
   test("ecosystem index links jump to their sections", async ({ page, isMobile }) => {
@@ -71,17 +68,35 @@ test.describe("homepage", () => {
     await expect(page.locator("#insights")).toBeInViewport();
   });
 
-  test("placeholder content is labelled; nothing is presented as real", async ({ page }) => {
+  test("real content is shown as real; only pending content is labelled", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#products").getByText("Sample data").first()).toBeAttached();
-    expect(await page.locator("#products").getByText("Sample data").count()).toBe(4);
-    expect(await page.locator("#leadership").getByText("Placeholder", { exact: true }).count()).toBe(4);
-    expect(await page.locator("#journey").getByText("Placeholder", { exact: true }).count()).toBe(5);
-    expect(await page.locator("#presence").getByText("Pending verification").count()).toBe(2);
-    await expect(page.locator("#partners").getByRole("button", { name: /\(placeholder\)/ })).toHaveCount(8);
+    for (const id of ["#products", "#partners", "#leadership", "#journey", "#presence"]) {
+      expect(
+        await page
+          .locator(id)
+          .getByText(/Placeholder|Sample data|Pending/)
+          .count(),
+        id,
+      ).toBe(0);
+    }
+    const products = page.locator("#products");
+    await expect(products.getByText(/two major areas: mobile applications and games/)).toBeAttached();
+    await expect(products.locator("[data-product-area]")).toHaveCount(2);
+    await expect(products.getByText(/Area 0\d/)).toHaveCount(0);
+    await expect(page.locator("#leadership").getByText("Piyush Kasundra").first()).toBeAttached();
+    await expect(page.locator("#presence").getByText("Rajkot, India").first()).toBeAttached();
+    await expect(page.locator("#presence").getByText("Qtonz Technology Global").first()).toBeAttached();
+    await expect(page.locator("#presence [data-globe-marker]")).toHaveCount(2);
+    await expect(page.locator("#numbers")).toHaveCount(0);
+    // the header shows the full logo (mark and wordmark)
+    await expect(page.getByRole("link", { name: "Qtonz home" }).locator("span")).toHaveAttribute(
+      "style",
+      /qtonz-logo\.svg/,
+    );
   });
 
   test("section links open their pages and no link is dead", async ({ page }) => {
+    test.slow(); // requests every link, then navigates away from the 3D homepage
     await page.goto("/");
     // every link on the page points at a route that responds
     const hrefs = await page
@@ -101,58 +116,108 @@ test.describe("homepage", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Products we own/i);
   });
 
-  test("product view button opens the product page", async ({ page }) => {
+  test("scroll scenes: statement and the infrastructure scene", async ({ page }) => {
     await page.goto("/");
-    const view = page.locator("#products").getByRole("link", { name: "View product" });
-    await view.scrollIntoViewIfNeeded();
-    await view.click();
-    await expect(page).toHaveURL(/\/products\/sample-product-a$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Sample Product A/i);
+    await expect(page.locator("#intro-title")).toContainText("two major areas: mobile applications and games");
+    await expect(page.locator("#intro").getByRole("list", { name: "What we do" }).getByRole("listitem")).toHaveCount(3);
+    const infra = page.locator("#infrastructure");
+    await expect(infra.getByRole("heading", { name: "The spaces behind the work." })).toBeAttached();
+    await expect(infra.getByRole("img")).toHaveAttribute("alt", /.+/);
+    await expect(infra.getByRole("link", { name: "Explore infrastructure" })).toHaveAttribute(
+      "href",
+      "/infrastructure",
+    );
   });
 
-  test("partners: selecting a node updates the readout", async ({ page }) => {
+  test("a product icon opens the product page", async ({ page }) => {
+    test.slow(); // the icon sits inside scroll-driven motion, so the click waits for it to settle
     await page.goto("/");
-    const node = page.locator("#partners").getByRole("button", { name: "Partner slot 03 (placeholder)" });
-    await node.scrollIntoViewIfNeeded();
-    await node.focus();
-    await expect(node).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#partners").getByText("Reserved · placeholder")).toBeVisible();
+    const products = page.locator("#products");
+    // the games are the second screen of the phone: the tab brings them up
+    const tab = products.getByRole("tab", { name: "Games" });
+    await tab.scrollIntoViewIfNeeded();
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const icon = products.getByRole("link", { name: "Bible Tile Match" });
+    await icon.click();
+    await expect(page).toHaveURL(/\/products\/bible-tile-match$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Bible Tile Match/i);
   });
 
-  test("culture: category and year filters change the gallery; tiles open the lightbox", async ({ page }) => {
+  test("opening animation plays on every load and never blocks the page", async ({ page }) => {
+    await page.goto("/");
+    const loader = page.locator(".intro-loader");
+    await expect(loader).toHaveCSS("pointer-events", "none");
+    await expect(loader).toBeHidden({ timeout: 6000 });
+    await page.reload({ waitUntil: "commit" }); // the animation starts before the page finishes loading
+    await expect(loader).toBeVisible();
+    await expect(loader).toBeHidden({ timeout: 6000 });
+  });
+
+  test("partner: a single thank-you to Google, not a list", async ({ page }) => {
+    await page.goto("/");
+    const partners = page.locator("#partners");
+    await expect(partners.getByRole("heading", { level: 2 })).toHaveText(/Thanks, Google, for everything\./i);
+    await expect(partners.locator("[data-partner-name]")).toHaveText("Google");
+    await expect(partners.getByText("Google is the official partner of Qtonz.")).toBeAttached();
+    await expect(partners.getByRole("list")).toHaveCount(0);
+    await expect(partners.getByRole("link", { name: "Our partner" })).toHaveAttribute("href", "/partners");
+  });
+
+  test("leadership roster: four leaders, each opens a profile", async ({ page, isMobile }) => {
+    await page.goto("/");
+    const rows = page.locator("#leadership [data-leader-row]");
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(3).getByRole("link")).toHaveAttribute("href", "/leadership/chirag-akabari");
+    if (!isMobile) {
+      // scrolling a name to the middle of the screen puts that person in focus
+      await rows.nth(2).evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await expect(rows.nth(2)).toHaveAttribute("data-active", "true");
+    }
+  });
+
+  test("culture: photographs open the lightbox; no filters, names or dates", async ({ page }) => {
     await page.goto("/");
     const culture = page.locator("#culture");
-    const count = culture.getByTestId("culture-count");
-    await count.scrollIntoViewIfNeeded();
-    await expect(count).toHaveText("09 moments");
-    await culture.getByRole("button", { name: "Year 02" }).click();
-    await expect(count).toHaveText("03 moments");
-    await culture.getByRole("button", { name: "Office Life" }).click();
-    await expect(count).toHaveText("01 moment");
-    await culture
-      .getByRole("button", { name: /^Open Sample moment/ })
-      .first()
-      .click();
+    const tiles = culture.getByRole("button", { name: /^Open Life at Qtonz, photograph \d+ of 48 in full screen/ });
+    await expect(tiles).toHaveCount(6);
+    await expect(culture.getByRole("group", { name: /Filter by/ })).toHaveCount(0);
+    await tiles.first().scrollIntoViewIfNeeded();
+    await tiles.first().click();
     await expect(page.locator("dialog[open]")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
-    await culture.getByRole("group", { name: "Filter by year" }).getByRole("button", { name: "All" }).click();
-    await expect(count).toHaveText("01 moment");
   });
 
-  test("journey: every milestone is reachable", async ({ page }) => {
+  test("journey: the ten supplied milestones, 2012 to 2021", async ({ page }) => {
     await page.goto("/");
-    const last = page.locator("#journey").getByRole("heading", { name: "Milestone 05" });
+    const journey = page.locator("#journey");
+    await expect(journey.getByRole("listitem")).toHaveCount(10);
+    await expect(journey.getByRole("heading", { name: "Dare to Dream" })).toBeAttached();
+    const last = journey.getByRole("heading", { name: "Incredible Expansion" });
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeAttached();
-    await expect(page.locator("#journey").getByRole("listitem")).toHaveCount(5);
   });
 
   test("footer: navigation, legal and back to top", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
     await footer.scrollIntoViewIfNeeded();
-    await expect(footer.getByText("Qtonz Infosoft Pvt. Ltd.")).toBeVisible();
+    await expect(footer.getByText("Qtonz Infosoft Pvt. Ltd.").first()).toBeVisible();
+    // official social channels and contact details
+    for (const [name, href] of [
+      ["Instagram", "https://www.instagram.com/qtonzinfosoft/"],
+      ["LinkedIn", "https://www.linkedin.com/company/qtonz-infosoft-pvt-ltd/"],
+      ["Facebook", "https://www.facebook.com/Qtonz/"],
+    ] as const) {
+      const link = footer.getByRole("link", { name: new RegExp(name) });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+    await expect(footer.getByRole("link", { name: "hr@qtonz.com" })).toHaveAttribute("href", "mailto:hr@qtonz.com");
+    await expect(footer.getByRole("link", { name: "099982 83332" })).toHaveAttribute("href", "tel:+919998283332");
+    await expect(footer.getByText(/Diva Heights, Kalavad Road/)).toBeVisible();
+    await expect(footer.getByText("Pending")).toHaveCount(0);
     await expect(footer.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Home" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/legal/privacy");
     await expect(footer.getByRole("link", { name: "Terms and Conditions" })).toHaveAttribute("href", "/legal/terms");
@@ -172,10 +237,13 @@ test.describe("homepage", () => {
 test.describe("homepage with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("static poster instead of 3D, content visible, nothing pinned", async ({ page }) => {
+  test("hero runway stands still, content visible, nothing pinned", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#top [data-render-tier]")).toHaveAttribute("data-render-tier", "none");
-    await expect(page.locator("canvas[data-engine]")).toHaveCount(0);
+    await expect(page.locator("#top canvas")).toHaveCount(0);
+    const row = page.locator("#top [data-hero-runway] .animate-marquee").first();
+    const before = await row.evaluate((el) => el.getBoundingClientRect().x);
+    await page.waitForTimeout(600);
+    expect(await row.evaluate((el) => el.getBoundingClientRect().x)).toBeCloseTo(before, 0);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const statement = page.locator("#intro-title");
     await statement.scrollIntoViewIfNeeded();

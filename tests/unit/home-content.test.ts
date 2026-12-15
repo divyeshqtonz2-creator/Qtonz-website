@@ -23,25 +23,56 @@ describe("home content", () => {
     preview(false);
     const c = await getHomeContent();
     expect(c.preview).toBe(false);
-    for (const list of [c.products, c.partners, c.leaders, c.articles, c.milestones, c.locations])
-      expect(list).toHaveLength(0);
-    expect(c.culture.events).toHaveLength(0);
-    expect(c.socials).toHaveLength(0);
+    expect(c.articles).toHaveLength(0);
   });
 
   it("flags every preview record as a placeholder", async () => {
     preview(true);
     const c = await getHomeContent();
-    const flagged = [...c.products, ...c.partners, ...c.leaders, ...c.articles, ...c.milestones, ...c.locations];
-    expect(flagged.length).toBeGreaterThan(0);
-    expect(flagged.every((r) => r.isPlaceholder === true)).toBe(true);
-    expect(c.socials.every((s) => s.isPlaceholder && !s.href)).toBe(true);
-    const media = [
-      ...c.culture.events.map((e) => e.media),
-      ...c.leaders.map((l) => l.portrait),
-      ...c.products.map((p) => p.media),
-    ];
-    expect(media.every((m) => m.type === "placeholder")).toBe(true);
+    expect(c.articles.length).toBeGreaterThan(0);
+    expect(c.articles.every((r) => r.isPlaceholder === true)).toBe(true);
+  });
+
+  it("lists the three official social channels in both modes", async () => {
+    for (const on of [true, false]) {
+      preview(on);
+      const c = await getHomeContent();
+      expect(c.socials.map((s) => s.label)).toEqual(["Instagram", "LinkedIn", "Facebook"]);
+      expect(c.socials.every((s) => !s.isPlaceholder && s.href?.startsWith("https://www."))).toBe(true);
+    }
+  });
+
+  it("shows the two product areas, Google, the timeline and the branches in both modes", async () => {
+    for (const on of [true, false]) {
+      preview(on);
+      const c = await getHomeContent();
+      expect(c.productSections.map((s) => [s.name, s.count])).toEqual([
+        ["Mobile Applications", 53],
+        ["Games", 7],
+      ]);
+      expect(c.productSections.every((s) => s.items.length <= 24 && s.items.every((i) => i.icon))).toBe(true);
+      expect(c.productsIntro).toContain("two major areas: mobile applications and games");
+      expect(c.partners.map((p) => p.name)).toEqual(["Google"]);
+      expect(c.milestones).toHaveLength(10);
+      expect(c.locations.map((l) => l.name)).toEqual(["Rajkot, India", "Hanoi, Vietnam"]);
+    }
+  });
+
+  it("uses the supplied culture photographs and leadership portraits in both modes", async () => {
+    for (const on of [true, false]) {
+      preview(on);
+      const c = await getHomeContent();
+      expect(c.culture.photos).toHaveLength(6);
+      expect(c.culture.total).toBe(48);
+      expect(c.culture.photos.every((m) => m.type === "image" && !m.caption)).toBe(true);
+      expect(c.leaders.map((l) => l.name)).toEqual([
+        "Piyush Kasundra",
+        "Jignesh Boricha",
+        "Rajesh Sanandiya",
+        "Chirag Akabari",
+      ]);
+      expect(c.leaders.every((l) => !l.isPlaceholder && l.portrait.type === "image")).toBe(true);
+    }
   });
 
   it("uses the supplied office photographs for infrastructure in both modes", async () => {

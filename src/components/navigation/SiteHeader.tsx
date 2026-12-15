@@ -47,7 +47,7 @@ export function SiteHeader() {
       >
         <div className="container-site flex h-header items-center justify-between gap-6">
           <Link href="/" aria-label={`${BRAND.shortName} home`} className="relative z-10">
-            <Logo variant="wordmark" className="h-6 md:h-7" label="" />
+            <Logo variant="lockup" className="h-11 md:h-12" label="" />
           </Link>
           {section ? (
             <span className="hidden items-center gap-3 text-label-mono md:flex" aria-hidden>

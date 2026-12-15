@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Section } from "@/components/layout/Section";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { ClosingCTA } from "@/components/page/ClosingCTA";
 import { PageHero } from "@/components/page/PageHero";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -248,6 +249,7 @@ export default async function InsightsPage({ searchParams }: Props) {
           )}
         </div>
       </Section>
+      <ClosingCTA eyebrow="Insights" title="Have a story to share?" action="Contact Qtonz" band="Ideas worth reading" />
     </PageTransition>
   );
 }

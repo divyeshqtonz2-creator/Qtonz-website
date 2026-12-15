@@ -41,3 +41,19 @@
 | D-037 | 2026-12-12 | The inquiry form validates with the shared Zod schema but sends nothing until the backend stage, and says so in the UI | A form that appears to send but does not would mislead visitors |
 | D-038 | 2026-12-12 | Insights filtering, search and pagination use URL query parameters and render on the server; filtered views are `noindex` | Shareable, works without JavaScript, and maps directly to database queries later |
 | D-039 | 2026-12-12 | Infrastructure areas without approved material are shown as "Pending approval" rather than filled with sample art | The page mixes real photos with missing areas; sample art beside real photos could be read as real |
+| D-040 | 2026-12-12 | Supplied culture and leadership photos are real content (`lib/content/culture.ts`, `leaders.ts`). When real records exist the sample records for that type are not shown at all | Real and sample records must never appear side by side |
+| D-041 | 2026-12-12 | Leaders carry only the supplied name, title and portrait; biographies stay empty. Event dates come from photo capture dates; titles are marked as awaiting confirmation | Nothing about people or events is invented |
+| D-042 | 2026-12-12 | Infrastructure shows three areas only (workstations, office, collaboration). Server and network, development environment and technical operations were removed; this supersedes the pending areas in D-039 | Requested by Qtonz |
+| D-043 | 2026-12-12 | Culture is one photo gallery with no event names, dates or filters; no event pages are published. Supersedes the dated events in D-040 and D-041 | Requested by Qtonz |
+| D-044 | 2026-12-12 | Products come from the supplied URL list; name, description and icon are read from each public store listing. Ratings, installs and publisher account names are not published | Ratings go stale; publisher names were not asked for |
+| D-045 | 2026-12-12 | Google is listed as the only partner, by name only, without its logo | No approved partner logo or wording was supplied |
+| D-046 | 2026-12-12 | Leadership uses arch cards with round portraits; the header uses the full logo lockup | Requested by Qtonz |
+| D-047 | 2026-12-14 | Black and orange theme site-wide; token names `volt` and `pulse` are kept and now hold orange values; `.theme-light` is a lifted black. Supersedes the lime and blue accents (D-018 onward) | Requested by Qtonz; keeping the names avoids touching every component |
+| D-048 | 2026-12-14 | Homepage uses pinned and scrubbed scroll scenes on desktop only; phones and reduced motion get the final state without pinning | Performance and accessibility |
+| D-049 | 2026-12-14 | Homepage hero uses a moving runway of real product icons instead of the 3D logo; no logo in the hero. Supersedes the 3D-mark hero (D-026 onward) | Requested by Qtonz; shows the actual products and removes WebGL from the homepage |
+| D-050 | 2026-12-14 | Single-partner state is a thank-you section; the partner is named in text, with no third-party logo until an approved asset is supplied | Requested by Qtonz; avoids misusing a partner's brand |
+| D-051 | 2026-12-14 | The opening animation plays on every full page load (was once per session); it stays non-blocking and is skipped for reduced motion | Requested by Qtonz |
+
+## D-052 — Products on a phone, offices on a globe (2026-12-14)
+
+Requested by Qtonz. Products are shown on a phone that switches on and moves from mobile applications to games as the page scrolls; the areas are also tabs so the content never depends on scrolling. Global presence is a scroll scene on a dotted globe with a pin drop per office. Offices carry optional `company` and `coordinates` fields; an office without coordinates gets no pin. The globe uses hand-drawn outlines generated at build time rather than a map dataset.

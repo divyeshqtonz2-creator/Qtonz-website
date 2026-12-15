@@ -44,15 +44,15 @@ export function PartnerDirectory({ partners }: { partners: Partner[] }) {
             <div className="flex items-center gap-5 md:col-span-4">
               <span
                 className={cn(
-                  "grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-paper transition-transform duration-700 ease-expo group-hover:rotate-45",
+                  "grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-raised transition-transform duration-700 ease-expo group-hover:rotate-45",
                   p.logo ? "shadow-e2" : "border border-dashed border-fg/35",
                 )}
               >
                 {p.logo ? (
                   <MediaFrame media={p.logo} ratio="1 / 1" zoom={false} caption={false} rounded="" className="w-full" />
                 ) : (
-                  <span className="text-label-mono text-[0.55rem] text-muted transition-transform duration-700 ease-expo group-hover:-rotate-45">
-                    Logo
+                  <span className="font-display-wide text-2xl font-semibold text-muted transition-transform duration-700 ease-expo group-hover:-rotate-45">
+                    {p.isPlaceholder ? "·" : p.name.charAt(0)}
                   </span>
                 )}
               </span>
@@ -64,7 +64,7 @@ export function PartnerDirectory({ partners }: { partners: Partner[] }) {
               {p.isPlaceholder ? (
                 <Badge tone="placeholder">Reserved · placeholder</Badge>
               ) : (
-                <Badge tone="live">Verified</Badge>
+                <Badge tone="live">Official</Badge>
               )}
               {p.url ? (
                 <TextLink href={p.url} external className="ml-2">

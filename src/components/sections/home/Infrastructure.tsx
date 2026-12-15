@@ -1,76 +1,96 @@
-import { Section } from "@/components/layout/Section";
-import { MediaFrame } from "@/components/media/MediaFrame";
+"use client";
+
+import Image from "next/image";
+import { useRef } from "react";
 import type { MediaItem } from "@/components/media/types";
-import { Marquee } from "@/components/motion/Marquee";
-import { Parallax } from "@/components/motion/Parallax";
-import { Reveal } from "@/components/motion/Reveal";
 import { RouteButton } from "@/components/navigation/RouteLink";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { gsap, useGSAP } from "@/lib/motion/gsap";
 
 /**
- * Section 5 — infrastructure teaser. Layered, overlapping previews on a technical grid;
- * only approved, public-safe imagery is ever shown (no internal details).
+ * Section 5 — infrastructure. A pinned scroll scene: a framed office photograph grows
+ * until it fills the screen while the heading rises over it. On phones and with reduced
+ * motion the photograph is simply full-bleed with the text on top (nothing is pinned).
+ * Only approved, public-safe photographs are shown.
  */
 export function Infrastructure({ previews }: { previews: MediaItem[] }) {
-  const [a, b, c] = previews;
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const cover = previews.find((m) => m.type === "image");
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        if (!stage.current || !frame.current) return;
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: stage.current,
+            start: "top top",
+            end: "+=130%",
+            pin: true,
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        });
+        tl.fromTo(
+          frame.current,
+          { clipPath: "inset(18% 26% 18% 26% round 40px)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1 },
+          0,
+        )
+          .fromTo(photo.current, { scale: 1.3 }, { scale: 1, duration: 1 }, 0)
+          .fromTo(copy.current, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.45 }, 0.5);
+      });
+    },
+    { scope: root },
+  );
+
   return (
-    <Section id="infrastructure" theme="dark" aria-labelledby="infra-title" className="overflow-hidden bg-void">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-grid-lines [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)] opacity-40"
-      />
-      <Marquee duration={50} className="pointer-events-none absolute inset-x-0 top-10 -z-10 opacity-[0.07]" reverse>
-        <span aria-hidden className="pr-16 font-display-wide text-display-2xl font-bold text-outline uppercase">
-          Infrastructure · Infrastructure ·
-        </span>
-      </Marquee>
-
-      <div className="container-site grid gap-16 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-5">
-          <SectionHeading
-            index="04"
-            eyebrow="Infrastructure"
+    <section ref={root} id="infrastructure" aria-labelledby="infra-title" className="theme-dark relative bg-void">
+      <div ref={stage} className="relative flex min-h-svh items-end overflow-hidden md:items-center">
+        {cover && cover.type === "image" ? (
+          <div ref={frame} className="absolute inset-0 will-change-[clip-path]">
+            <div ref={photo} className="absolute inset-0 will-change-transform">
+              <Image src={cover.src} alt={cover.alt} fill sizes="100vw" className="object-cover" />
+            </div>
+            <span
+              aria-hidden
+              className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.9),rgb(0_0_0/0.35)_55%,rgb(0_0_0/0.55))]"
+            />
+          </div>
+        ) : null}
+        <div ref={copy} className="relative z-10 container-site py-section-sm md:text-center">
+          <p className="flex items-center gap-3 text-label-mono text-volt md:justify-center">
+            <span aria-hidden className="size-1.5 rotate-45 bg-volt" />
+            04 — Infrastructure
+          </p>
+          <h2
             id="infra-title"
-            title="The systems behind the work."
-            size="md"
-            intro="The technology environment behind our products and our people."
-          />
-          <Reveal className="mt-10 flex flex-col items-start gap-6">
-            <RouteButton href="/infrastructure" label="The infrastructure page" arrow magnetic>
-              Explore infrastructure
-            </RouteButton>
-            <p className="flex items-center gap-3 text-label-mono text-[0.6rem] text-mist">
-              <span aria-hidden className="size-1.5 rotate-45 bg-pulse" />
-              Approved, public-safe information only
-            </p>
-          </Reveal>
-        </div>
-
-        <div className="lg:col-span-7">
-          {a ? (
-            <div className="relative pb-[18%] md:pr-[12%]">
-              <div className="rounded-xl p-2 surface-metal">
-                <MediaFrame media={a} ratio="16 / 10" reveal="left" rounded="rounded-lg" />
-              </div>
-              {b ? (
-                <Parallax speed={-0.25} className="absolute bottom-0 left-[6%] w-[30%]">
-                  <MediaFrame media={b} ratio="4 / 5" reveal="up" rounded="rounded-lg" className="shadow-deep" />
-                </Parallax>
-              ) : null}
-              {c ? (
-                <Parallax speed={0.3} className="absolute right-0 bottom-[8%] hidden w-[34%] md:block">
-                  <MediaFrame media={c} ratio="1 / 1" reveal="diamond" rounded="rounded-lg" className="shadow-deep" />
-                </Parallax>
-              ) : null}
+            className="mt-6 font-display-wide text-display-lg font-semibold uppercase md:mx-auto md:max-w-[14ch]"
+          >
+            The spaces behind the work.
+          </h2>
+          <p className="mt-6 max-w-md text-lead text-fog md:mx-auto">
+            The workspaces behind our products and our people.
+          </p>
+          {cover ? (
+            <div className="mt-10 flex md:justify-center">
+              <RouteButton href="/infrastructure" label="The infrastructure page" arrow magnetic>
+                Explore infrastructure
+              </RouteButton>
             </div>
           ) : (
-            <EmptyState title="Infrastructure previews are being approved.">
+            <EmptyState title="Infrastructure previews are being approved." className="mt-10">
               Images appear here once they are cleared for public use.
             </EmptyState>
           )}
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

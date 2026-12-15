@@ -3,13 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 /** Every public page: route, exact <h1>, and <title>. */
 const PAGES: Array<[path: string, h1: RegExp, title: RegExp]> = [
   ["/products", /Products we own/i, /^Products · Qtonz/],
-  ["/products/sample-product-b", /Sample Product B/i, /^Sample Product B · Qtonz/],
+  ["/products/bible-tile-match", /Bible Tile Match/i, /^Bible Tile Match · Qtonz/],
   ["/partners", /Connected with purpose/i, /^Partners · Qtonz/],
   ["/infrastructure", /The systems behind the work/i, /^Infrastructure · Qtonz/],
   ["/culture", /Life at Qtonz/i, /^Culture · Qtonz/],
-  ["/culture/sample-moment-03", /Sample moment 03/i, /^Sample moment 03 · Qtonz/],
   ["/leadership", /The people behind the vision/i, /^Leadership · Qtonz/],
-  ["/leadership/leader-placeholder-02", /Name pending/i, /sample/i],
+  ["/leadership/piyush-kasundra", /Piyush Kasundra/i, /^Piyush Kasundra · Qtonz/],
   ["/insights", /Ideas worth exploring/i, /^Insights · Qtonz/],
   ["/insights/sample-article-05", /Sample article title 05/i, /^Sample article title 05 · Qtonz/],
   ["/about", /Trust is everything/i, /^About Qtonz · Qtonz/],
@@ -46,7 +45,7 @@ test.describe("public pages", () => {
   }
 
   test("sample detail pages are marked noindex and labelled", async ({ page }) => {
-    for (const path of ["/products/sample-product-a", "/culture/sample-moment-01", "/insights/sample-article-01"]) {
+    for (const path of ["/insights/sample-article-01"]) {
       await page.goto(path);
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
       await expect(page.getByText(/shown for design review only/).first()).toBeVisible();
@@ -68,6 +67,10 @@ test.describe("public pages", () => {
     for (const p of ["/products", "/partners", "/infrastructure", "/culture", "/leadership", "/insights", "/about"])
       expect(xml).toContain(`${p}</loc>`);
     expect(xml).not.toMatch(/sample-|placeholder|design-system|\/legal\//);
+    // real, supplied records are listed
+    expect(xml).not.toMatch(/\/culture\/./);
+    expect(xml).toContain("/leadership/piyush-kasundra</loc>");
+    expect(xml).toContain("/products/bible-tile-match</loc>");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Disallow: /admin");
     expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
@@ -76,7 +79,7 @@ test.describe("public pages", () => {
 
 test.describe("navigation", () => {
   test("the menu links to all nine pages and marks the current section", async ({ page }) => {
-    await page.goto("/products/sample-product-a");
+    await page.goto("/products/bible-tile-match");
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const nav = page.locator("#site-menu").getByRole("navigation", { name: "Primary" });
     await expect(nav.getByRole("link")).toHaveCount(9);
@@ -89,59 +92,112 @@ test.describe("navigation", () => {
   });
 
   test("breadcrumbs and previous / next move between records", async ({ page }) => {
-    await page.goto("/products/sample-product-b");
+    await page.goto("/products/gps-tracker-phone-finder");
     const pager = page.getByRole("navigation", { name: "Product navigation" });
-    await expect(pager.getByRole("link", { name: /Previous/ })).toHaveAttribute("href", "/products/sample-product-a");
+    await expect(pager.getByRole("link", { name: /Previous/ })).toHaveAttribute(
+      "href",
+      "/products/ultra-hd-camera-camera-plus",
+    );
     await pager.getByRole("link", { name: /Next/ }).click();
-    await expect(page).toHaveURL(/\/products\/sample-product-c$/);
+    await expect(page).toHaveURL(/\/products\/prank-video-call-with-idol$/);
     await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Products" }).click();
     await expect(page).toHaveURL(/\/products$/);
   });
 });
 
 test.describe("products and partners", () => {
-  test("status filter narrows the catalogue; a product opens its page", async ({ page }) => {
+  test("two sections; the filter narrows the catalogue; a product opens its page", async ({ page }) => {
     await page.goto("/products");
     const count = page.getByTestId("product-count");
-    await expect(count).toHaveText("04 products");
-    await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: "Beta" }).click();
-    await expect(count).toHaveText("01 product");
-    await expect(page.getByRole("heading", { name: "Sample Product B" })).toBeVisible();
-    await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: "All" }).click();
-    await expect(count).toHaveText("04 products");
-    await page.getByRole("link", { name: "View product" }).first().click();
-    await expect(page).toHaveURL(/\/products\/sample-product-a$/);
+    await expect(count).toHaveText("60 products");
+    await expect(page.getByText(/two major areas: mobile applications and games/)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Mobile Applications" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Games" })).toBeAttached();
+    await expect(page.locator("main").getByText(/Sample data|Placeholder/)).toHaveCount(0);
+    const filter = page.getByRole("group", { name: "Filter by section" });
+    await filter.getByRole("button", { name: "Games" }).click();
+    await expect(count).toHaveText("07 products");
+    await expect(page.getByRole("heading", { level: 2, name: "Mobile Applications" })).toHaveCount(0);
+    await filter.getByRole("button", { name: "Mobile Applications" }).click();
+    await expect(count).toHaveText("53 products");
+    await filter.getByRole("button", { name: "All" }).click();
+    await expect(count).toHaveText("60 products");
+    await page.getByRole("link", { name: /Bible Tile Match/ }).click();
+    await expect(page).toHaveURL(/\/products\/bible-tile-match$/);
   });
 
-  test("product page shows status, features, screenshots and demonstration", async ({ page }) => {
-    await page.goto("/products/sample-product-a");
+  test("product page shows the icon, area, platform, status and store link", async ({ page }) => {
+    await page.goto("/products/bible-tile-match");
     await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("Official product link pending")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Feature 04" })).toBeAttached();
-    await expect(page.getByRole("heading", { name: "Product demonstration" })).toBeAttached();
-    const shot = page.getByRole("button", { name: /^Open Sample Product A screenshot 01/ });
-    await shot.scrollIntoViewIfNeeded();
-    await shot.click();
-    await expect(page.locator("dialog[open]")).toHaveCount(1);
-    await page.keyboard.press("Escape");
-    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "Bible Tile Match icon" })).toBeVisible();
+    await expect(page.locator("[data-product-facts]")).toContainText("Games");
+    await expect(page.locator("[data-product-facts]")).toContainText("Android");
+    const store = page.getByRole("link", { name: /View on Google Play/ });
+    await expect(store).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=com.qtonz.bible.tile.match",
+    );
+    await expect(store).toHaveAttribute("rel", /noopener/);
+    await expect(page.locator("main").getByText(/Sample|Placeholder|pending/i)).toHaveCount(0);
   });
 
-  test("partner category filter", async ({ page }) => {
+  test("partners: Google is the only official partner", async ({ page }) => {
     await page.goto("/partners");
-    const count = page.getByTestId("partner-count");
-    await expect(count).toHaveText("08 partners");
-    await page.getByRole("group", { name: "Filter by category" }).getByRole("button", { name: "Category B" }).click();
-    await expect(count).toHaveText("03 partners");
-    await expect(page.getByText("Reserved · placeholder").first()).toBeVisible();
+    // one partner is shown as a thank-you, as on the homepage, not as a list
+    await expect(page.getByRole("heading", { level: 2, name: /Thanks, Google, for everything/i })).toBeVisible();
+    await expect(page.locator("[data-partner-name]")).toHaveText("Google");
+    await expect(page.getByTestId("partner-count")).toHaveCount(0);
+    await expect(page.locator("main").getByRole("link", { name: "Our partner" })).toHaveCount(0);
+    await expect(page.locator("main").getByText(/Reserved|placeholder/i)).toHaveCount(0);
+  });
+});
+
+test.describe("shared look", () => {
+  test("inner pages carry the homepage glow, ghost word and closing block; infrastructure is left as it was", async ({
+    page,
+  }) => {
+    for (const path of ["/products", "/partners", "/culture", "/leadership", "/insights", "/about"]) {
+      await page.goto(path);
+      await expect(page.locator("[data-hero-glow]"), path).toHaveCount(1);
+      const closing = page.locator("[data-closing]");
+      await expect(closing, path).toHaveCount(1);
+      await expect(closing.getByRole("link"), path).toHaveAttribute("href", "/contact");
+      await expect(closing, path).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    }
+    await page.goto("/contact");
+    await expect(page.locator("[data-hero-glow]")).toHaveCount(1);
+    await page.goto("/infrastructure");
+    await expect(page.locator("[data-hero-glow]")).toHaveCount(0);
+    await expect(page.locator("[data-closing]")).toHaveCount(0);
+  });
+
+  test("leadership page uses the scrolling roster with a portrait per leader", async ({ page }) => {
+    await page.goto("/leadership");
+    await expect(page.locator("[data-leader-row]")).toHaveCount(4);
+  });
+});
+
+test.describe("about", () => {
+  test("the story, the 2012 to 2021 timeline and the two branches", async ({ page }) => {
+    await page.goto("/about");
+    const main = page.locator("main");
+    await expect(main.getByText(/founded it as an IT company/)).toBeAttached();
+    await expect(main.getByRole("heading", { name: "Dare to Dream" })).toBeAttached();
+    await expect(main.getByRole("heading", { name: "Incredible Expansion" })).toBeAttached();
+    await expect(main.getByText("Rajkot, India", { exact: true }).first()).toBeAttached();
+    await expect(main.getByText("Headquarters · Qtonz Infosoft Pvt. Ltd.")).toBeAttached();
+    await expect(main.getByText("Hanoi, Vietnam", { exact: true }).first()).toBeAttached();
   });
 });
 
 test.describe("infrastructure", () => {
-  test("explorer: six areas, keyboard navigation, photos and pending areas", async ({ page }) => {
+  test("explorer: three areas, keyboard navigation and photos", async ({ page }) => {
     await page.goto("/infrastructure");
     const tabs = page.getByRole("tablist", { name: "Infrastructure areas" }).getByRole("tab");
-    await expect(tabs).toHaveCount(6);
+    await expect(tabs).toHaveCount(3);
+    await expect(page.locator("main")).not.toContainText(
+      /server|network|development environment|technical operations/i,
+    );
     const selected = page.getByRole("tab", { selected: true });
     await expect(selected).toHaveText(/Workstations/);
     const panel = page.getByRole("tabpanel");
@@ -156,10 +212,9 @@ test.describe("infrastructure", () => {
     await page.keyboard.press("ArrowDown");
     await expect(page.getByRole("tab", { selected: true })).toHaveText(/Office infrastructure/);
     await expect(page.getByRole("tab", { selected: true })).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("tab", { selected: true })).toHaveText(/Technical operations/);
-    await expect(panel.getByText("Pending approval")).toBeVisible();
-    await expect(panel.locator("[data-empty-state]")).toBeVisible();
+    await expect(panel.locator("[data-empty-state]")).toHaveCount(0);
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("tab", { selected: true })).toHaveText(/Workstations/);
     await page.keyboard.press("End");
     await expect(page.getByRole("tab", { selected: true })).toHaveText(/Meeting and collaboration/);
     await panel.getByRole("button", { name: /^Open Meeting room/ }).click();
@@ -176,43 +231,59 @@ test.describe("infrastructure", () => {
 });
 
 test.describe("culture", () => {
-  test("year and category filters; an event opens with gallery and videos", async ({ page }) => {
+  test("one gallery of every photograph, with no event names, dates or filters", async ({ page }) => {
     await page.goto("/culture");
-    const count = page.getByTestId("event-count");
-    await expect(count).toHaveText("12 events");
-    await page.getByRole("group", { name: "Filter by year" }).getByRole("button", { name: "Year 02" }).click();
-    await expect(count).toHaveText("04 events");
-    await page.getByRole("group", { name: "Filter by category" }).getByRole("button", { name: "Office Life" }).click();
-    await expect(count).toHaveText("01 event");
-    await page.getByRole("link", { name: /Sample moment 05/ }).click();
-    await expect(page).toHaveURL(/\/culture\/sample-moment-05$/);
-    await expect(page.getByRole("heading", { name: "Gallery" })).toBeAttached();
-    await expect(page.getByRole("heading", { name: "Videos" })).toBeAttached();
-    await expect(page.getByText("Date pending · Year 02")).toBeVisible();
-    const photo = page.getByRole("button", { name: /^Open Sample moment 05 photo 01/ });
-    await photo.scrollIntoViewIfNeeded();
-    await photo.click();
+    await expect(page.getByTestId("photo-count")).toHaveText("48 photographs");
+    const tiles = page.getByRole("button", { name: /^Open Life at Qtonz, photograph \d+ of 48 in full screen/ });
+    await expect(tiles).toHaveCount(48);
+    const main = page.locator("main");
+    await expect(main.getByText("Placeholder", { exact: true })).toHaveCount(0);
+    await expect(main.getByRole("group", { name: /Filter by/ })).toHaveCount(0);
+    await expect(main.locator("time")).toHaveCount(0);
+    await expect(main).not.toContainText(/Navratri|Diwali|Holi|Christmas|20(22|23|24|25|26)/);
+    await tiles.nth(1).click();
     await expect(page.locator("dialog[open]")).toHaveCount(1);
+    await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+  });
+
+  test("no event pages are published", async ({ page }) => {
+    const res = await page.goto("/culture/christmas-2022");
+    expect(res?.status()).toBe(404);
   });
 });
 
 test.describe("leadership", () => {
-  test("board and senior groups link to profiles", async ({ page }) => {
+  test("senior leadership links to profiles with supplied names and titles", async ({ page }) => {
     await page.goto("/leadership");
-    await expect(page.getByRole("heading", { name: "Board of directors" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Senior leadership" })).toBeAttached();
-    await expect(page.locator('main a[href^="/leadership/"]')).toHaveCount(6);
-    await page.locator('main a[href="/leadership/leader-placeholder-01"]').click();
-    await expect(page).toHaveURL(/\/leadership\/leader-placeholder-01$/);
-    await expect(page.getByText("Sample profile · approved portrait and text pending")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeAttached();
-    await expect(page.getByRole("heading", { name: "Areas of focus" })).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Senior leadership" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Board of directors" })).toHaveCount(0);
+    await expect(page.locator("main").getByText("Placeholder", { exact: true })).toHaveCount(0);
+    await expect(page.locator('main a[href^="/leadership/"]')).toHaveCount(4);
+    for (const [name, role] of [
+      ["Piyush Kasundra", "Founder & CEO"],
+      ["Jignesh Boricha", "COO"],
+      ["Rajesh Sanandiya", "CTO"],
+      ["Chirag Akabari", "Chief Product Officer"],
+    ]) {
+      const row = page.locator("main li").filter({ hasText: name });
+      await expect(row.getByText(role, { exact: true })).toBeAttached();
+    }
+    await page.locator('main a[href="/leadership/piyush-kasundra"]').click();
+    await expect(page).toHaveURL(/\/leadership\/piyush-kasundra$/);
+    await expect(page.getByText("Founder & CEO", { exact: true })).toBeVisible();
+    await expect(page.locator("[data-profile-pending]")).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Areas of focus" })).toHaveCount(0);
+    await expect(page.getByText(/sample/i)).toHaveCount(0);
+    const pager = page.getByRole("navigation", { name: "Profile navigation" });
+    await expect(pager.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/leadership/jignesh-boricha");
   });
 });
 
 test.describe("insights", () => {
   test("category filter, search, pagination and article navigation", async ({ page }) => {
+    test.slow(); // many navigations in one test; needs headroom when the suite runs in parallel
     await page.goto("/insights");
     const count = page.getByTestId("article-count");
     await expect(count).toContainText("14 articles");
@@ -241,7 +312,10 @@ test.describe("insights", () => {
     await expect(count).toContainText("01 article for “title 07”");
     await page.getByRole("searchbox", { name: "Search articles" }).fill("zzz");
     await page.getByRole("searchbox", { name: "Search articles" }).press("Enter");
-    await expect(page.getByText("No articles match. Try another search or category.")).toBeVisible();
+    // the outgoing page can still be in the DOM for a moment during the page transition
+    await expect(
+      page.getByText("No articles match. Try another search or category.").filter({ visible: true }).first(),
+    ).toBeVisible();
 
     await page.goto("/insights/sample-article-07");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Sample article title 07/i);
@@ -291,7 +365,7 @@ test.describe("contact", () => {
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("inner pages show their content without animation", async ({ page }) => {
-    for (const path of ["/about", "/products/sample-product-a", "/infrastructure"]) {
+    for (const path of ["/about", "/products/bible-tile-match", "/infrastructure"]) {
       await page.goto(path);
       const h1 = page.getByRole("heading", { level: 1 });
       await expect(h1).toBeVisible();

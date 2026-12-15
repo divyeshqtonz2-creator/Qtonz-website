@@ -1,6 +1,6 @@
 import { Section } from "@/components/layout/Section";
 import { RouteButton } from "@/components/navigation/RouteLink";
-import { CultureExplorer } from "@/components/sections/home/Culture";
+import { Gallery } from "@/components/media/Gallery";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { HomeContent } from "@/lib/content/home";
@@ -17,11 +17,11 @@ export function CultureSection({ culture }: { culture: HomeContent["culture"] })
           title="Life at Qtonz."
           size="xl"
           layout="split"
-          intro="Festivals, sports, events and everyday life. Explore by category or by year."
+          intro="Festivals, sports, events and everyday life."
         />
         <div className="mt-section-sm">
-          {culture.events.length ? (
-            <CultureExplorer {...culture} />
+          {culture.photos.length ? (
+            <Gallery items={culture.photos} layout="mosaic" label="Life at Qtonz" className="md:pb-12" />
           ) : (
             <EmptyState title="The first moments are being collected.">
               Real event photographs appear here once they are published.
@@ -30,7 +30,7 @@ export function CultureSection({ culture }: { culture: HomeContent["culture"] })
         </div>
         <div className="mt-12 flex justify-end">
           <RouteButton href="/culture" label="The culture page" variant="inverse" arrow magnetic size="lg">
-            Explore the culture
+            See all photographs
           </RouteButton>
         </div>
       </div>

@@ -53,7 +53,7 @@ const SAMPLE_TEXT = "Placeholder text. The real copy is written and approved by 
 
 export function sampleProducts(): Product[] {
   const statuses = ["LIVE", "BETA", "IN_DEVELOPMENT", "LIVE"] as const;
-  const accents = ["#c8f43a", "#2f6bff", "#ffb547", "#8fb0ff"];
+  const accents = ["#ff6a00", "#ff8a2a", "#ffd166", "#ffb680"];
   return (["A", "B", "C", "D"] as const).map((l, i) => ({
     slug: `sample-product-${l.toLowerCase()}`,
     name: `Sample Product ${l}`,

@@ -23,9 +23,9 @@ export default async function HomePage() {
   const content = await getHomeContent();
   return (
     <PageTransition>
-      <Hero />
-      <Intro />
-      <Products products={content.products} />
+      <Hero icons={content.productIcons} />
+      <Intro statement={content.introStatement} />
+      <Products sections={content.productSections} intro={content.productsIntro} />
       <PartnersSection partners={content.partners} />
       <Infrastructure previews={content.infrastructure} />
       <CultureSection culture={content.culture} />

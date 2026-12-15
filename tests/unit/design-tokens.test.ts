@@ -14,11 +14,11 @@ describe("design tokens", () => {
   });
 
   it("core text pairings meet WCAG AA", () => {
-    expect(contrastRatio("#f3f2ed", "#0a0b0d")).toBeGreaterThan(15); // bone on ink
-    expect(contrastRatio("#8b9099", "#0a0b0d")).toBeGreaterThanOrEqual(4.5); // mist on ink
-    expect(contrastRatio("#5d626b", "#f3f2ed")).toBeGreaterThanOrEqual(4.5); // muted on bone
-    expect(contrastRatio("#0a0b0d", "#c8f43a")).toBeGreaterThanOrEqual(7); // ink on volt (CTA)
-    expect(contrastRatio("#8fb0ff", "#0a0b0d")).toBeGreaterThanOrEqual(4.5); // pulse-soft on ink
+    expect(contrastRatio("#f3f2ed", "#050505")).toBeGreaterThan(15); // bone on ink
+    expect(contrastRatio("#8b9099", "#0b0b0c")).toBeGreaterThanOrEqual(4.5); // mist on the lifted black
+    expect(contrastRatio("#000000", "#ff6a00")).toBeGreaterThanOrEqual(7); // black on orange (CTA, contact)
+    expect(contrastRatio("#ff6a00", "#050505")).toBeGreaterThanOrEqual(4.5); // orange text on ink
+    expect(contrastRatio("#ffb680", "#050505")).toBeGreaterThanOrEqual(4.5); // soft orange on ink
   });
 
   it("classifies contrast levels", () => {

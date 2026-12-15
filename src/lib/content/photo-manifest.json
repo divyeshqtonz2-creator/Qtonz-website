@@ -1,0 +1,330 @@
+{
+  "culture": {
+    "navratri-2026": [
+      {
+        "src": "/images/culture/navratri-2026-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "food-fiesta-2026": [
+      {
+        "src": "/images/culture/food-fiesta-2026-01.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/food-fiesta-2026-02.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/food-fiesta-2026-03.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "mens-day-2025": [
+      {
+        "src": "/images/culture/mens-day-2025-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "diwali-2025": [
+      {
+        "src": "/images/culture/diwali-2025-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "navratri-2025": [
+      {
+        "src": "/images/culture/navratri-2025-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "ganesh-chaturthi-2025": [
+      {
+        "src": "/images/culture/ganesh-chaturthi-2025-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "team-celebration-july-2025": [
+      {
+        "src": "/images/culture/team-celebration-july-2025-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "holi-2025": [
+      {
+        "src": "/images/culture/holi-2025-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "diwali-2024": [
+      {
+        "src": "/images/culture/diwali-2024-01.jpg",
+        "width": 2000,
+        "height": 1125
+      },
+      {
+        "src": "/images/culture/diwali-2024-02.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/diwali-2024-03.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/diwali-2024-04.jpg",
+        "width": 1280,
+        "height": 960
+      },
+      {
+        "src": "/images/culture/diwali-2024-05.jpg",
+        "width": 960,
+        "height": 1280
+      }
+    ],
+    "navratri-2024": [
+      {
+        "src": "/images/culture/navratri-2024-01.jpg",
+        "width": 2000,
+        "height": 1333
+      }
+    ],
+    "ganesh-chaturthi-2024": [
+      {
+        "src": "/images/culture/ganesh-chaturthi-2024-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "team-portraits-2024": [
+      {
+        "src": "/images/culture/team-portraits-2024-01.jpg",
+        "width": 2000,
+        "height": 1334
+      },
+      {
+        "src": "/images/culture/team-portraits-2024-02.jpg",
+        "width": 2000,
+        "height": 1334
+      },
+      {
+        "src": "/images/culture/team-portraits-2024-03.jpg",
+        "width": 2000,
+        "height": 1334
+      },
+      {
+        "src": "/images/culture/team-portraits-2024-04.jpg",
+        "width": 1870,
+        "height": 1870
+      }
+    ],
+    "holi-2024": [
+      {
+        "src": "/images/culture/holi-2024-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "republic-day-2024": [
+      {
+        "src": "/images/culture/republic-day-2024-01.jpg",
+        "width": 1870,
+        "height": 1870
+      }
+    ],
+    "costume-day-january-2024": [
+      {
+        "src": "/images/culture/costume-day-january-2024-01.jpg",
+        "width": 1500,
+        "height": 2000
+      }
+    ],
+    "team-photo-november-2023": [
+      {
+        "src": "/images/culture/team-photo-november-2023-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "team-celebration-august-2023": [
+      {
+        "src": "/images/culture/team-celebration-august-2023-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "christmas-2022": [
+      {
+        "src": "/images/culture/christmas-2022-01.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/christmas-2022-02.jpg",
+        "width": 1870,
+        "height": 1870
+      },
+      {
+        "src": "/images/culture/christmas-2022-03.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/christmas-2022-04.jpg",
+        "width": 1500,
+        "height": 2000
+      }
+    ],
+    "food-stall-december-2022": [
+      {
+        "src": "/images/culture/food-stall-december-2022-01.jpg",
+        "width": 1500,
+        "height": 2000
+      }
+    ],
+    "navratri-2022": [
+      {
+        "src": "/images/culture/navratri-2022-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "ganesh-chaturthi-2022": [
+      {
+        "src": "/images/culture/ganesh-chaturthi-2022-01.jpg",
+        "width": 1500,
+        "height": 2000
+      }
+    ],
+    "team-outing-april-2026": [
+      {
+        "src": "/images/culture/team-outing-april-2026-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "team-gathering-april-2026": [
+      {
+        "src": "/images/culture/team-gathering-april-2026-01.jpg",
+        "width": 2000,
+        "height": 1334
+      }
+    ],
+    "womens-day-2026": [
+      {
+        "src": "/images/culture/womens-day-2026-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "republic-day-2026": [
+      {
+        "src": "/images/culture/republic-day-2026-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "sports-event-july-2025": [
+      {
+        "src": "/images/culture/sports-event-july-2025-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "team-outing-april-2025": [
+      {
+        "src": "/images/culture/team-outing-april-2025-01.jpg",
+        "width": 2000,
+        "height": 1334
+      },
+      {
+        "src": "/images/culture/team-outing-april-2025-02.jpg",
+        "width": 2000,
+        "height": 1334
+      },
+      {
+        "src": "/images/culture/team-outing-april-2025-03.jpg",
+        "width": 2000,
+        "height": 1334
+      }
+    ],
+    "company-celebration-april-2024": [
+      {
+        "src": "/images/culture/company-celebration-april-2024-01.jpg",
+        "width": 2000,
+        "height": 1334
+      }
+    ],
+    "diwali-2023": [
+      {
+        "src": "/images/culture/diwali-2023-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "independence-day-2023": [
+      {
+        "src": "/images/culture/independence-day-2023-01.jpg",
+        "width": 2000,
+        "height": 1125
+      }
+    ],
+    "team-celebration-march-2023": [
+      {
+        "src": "/images/culture/team-celebration-march-2023-01.jpg",
+        "width": 2000,
+        "height": 1500
+      }
+    ],
+    "team-moments": [
+      {
+        "src": "/images/culture/team-moments-01.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/team-moments-02.jpg",
+        "width": 2000,
+        "height": 1500
+      },
+      {
+        "src": "/images/culture/team-moments-03.jpg",
+        "width": 1870,
+        "height": 1870
+      }
+    ]
+  },
+  "leadership": {
+    "piyush-kasundra": {
+      "src": "/images/leadership/piyush-kasundra.jpg",
+      "width": 1067,
+      "height": 1600
+    },
+    "jignesh-boricha": {
+      "src": "/images/leadership/jignesh-boricha.jpg",
+      "width": 1066,
+      "height": 1600
+    },
+    "rajesh-sanandiya": {
+      "src": "/images/leadership/rajesh-sanandiya.jpg",
+      "width": 1067,
+      "height": 1600
+    },
+    "chirag-akabari": {
+      "src": "/images/leadership/chirag-akabari.jpg",
+      "width": 1067,
+      "height": 1600
+    }
+  }
+}

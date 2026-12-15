@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils/cn";
 
 /** Abstract diamond lattice — a visual index of the areas, NOT a floor plan or network diagram. */
 const MAP: Array<[number, number]> = [
-  [50, 16],
-  [26, 40],
-  [74, 40],
-  [50, 64],
-  [26, 88],
-  [74, 88],
+  [50, 22],
+  [26, 52],
+  [74, 52],
+  [50, 82],
+  [26, 82],
+  [74, 82],
 ];
 
 function PhotoViewer({ area }: { area: InfrastructureArea }) {
@@ -81,7 +81,7 @@ function PhotoViewer({ area }: { area: InfrastructureArea }) {
 }
 
 /**
- * Interactive infrastructure explorer: six areas as tabs (arrow keys move between
+ * Interactive infrastructure explorer: the areas as tabs (arrow keys move between
  * them) with an abstract diamond index and a photo viewer per area. Shows approved
  * photographs only — no technical, network or security details.
  */
@@ -92,7 +92,8 @@ export function InfrastructureExplorer({ areas }: { areas: InfrastructureArea[] 
   );
   const [active, setActive] = useState(firstReady);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  const area = areas[active]!;
+  // fall back to the first area if the list shrinks while a later tab is selected
+  const area = areas[active] ?? areas[0]!;
 
   const onKey = (e: KeyboardEvent) => {
     const delta =
@@ -146,7 +147,7 @@ export function InfrastructureExplorer({ areas }: { areas: InfrastructureArea[] 
           ))}
         </div>
 
-        <div aria-hidden className="relative mx-auto mt-12 hidden aspect-[4/5] max-w-[18rem] lg:block">
+        <div aria-hidden className="relative mx-auto mt-12 hidden aspect-[5/4] max-w-[18rem] lg:block">
           {areas.map((a, i) => (
             <div
               key={a.slug}

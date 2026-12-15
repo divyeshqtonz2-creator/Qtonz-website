@@ -30,11 +30,14 @@ export function Gallery({
   items,
   layout = "mosaic",
   label = "Gallery",
+  natural = false,
   className,
 }: {
   items: MediaItem[];
   layout?: Layout;
   label?: string;
+  /** Masonry only: keep each photograph's own shape instead of cropping it. */
+  natural?: boolean;
   className?: string;
 }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -74,7 +77,15 @@ export function Gallery({
       ) : layout === "masonry" ? (
         <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
           {items.map((m, i) => (
-            <div key={i}>{tile(m, i, MASONRY_RATIO[i % MASONRY_RATIO.length]!)}</div>
+            <div key={i}>
+              {tile(
+                m,
+                i,
+                natural && m.type === "image" && m.width && m.height
+                  ? `${m.width} / ${m.height}`
+                  : MASONRY_RATIO[i % MASONRY_RATIO.length]!,
+              )}
+            </div>
           ))}
         </div>
       ) : (

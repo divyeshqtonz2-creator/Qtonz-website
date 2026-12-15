@@ -1,4 +1,9 @@
+import type { MediaItem } from "@/components/media/types";
+import { CONTACT_CHANNELS, FOCUS, LOCATIONS, MILESTONES, PARTNERS, SOCIAL_LINKS } from "@/lib/content/company";
+import { CULTURE_PHOTOS } from "@/lib/content/culture";
+import { LEADERS } from "@/lib/content/leaders";
 import { OFFICE } from "@/lib/content/office";
+import { PRODUCTS } from "@/lib/content/products";
 import {
   BLOG_CATEGORIES,
   sampleAbout,
@@ -33,8 +38,9 @@ import { BRAND } from "@/lib/seo/site";
 /**
  * Public content repository. Every page reads through these functions.
  *
- * Today the only real content is what Qtonz has supplied (brand constants and office
- * photographs). Everything else is sample data that is returned ONLY when placeholder
+ * Today the real content is what Qtonz has supplied: brand constants, office
+ * photographs, culture photographs, leadership names, titles and portraits, the product
+ * list, the company timeline, the official partner and the two branches. Everything else is sample data that is returned ONLY when placeholder
  * preview is on (default: development on, production off). With preview off, lists are
  * empty and detail lookups return null (→ 404), so sample records cannot be published.
  *
@@ -45,15 +51,23 @@ export const previewEnabled = () => placeholderPreviewEnabled();
 const sample = <T>(make: () => T[]): T[] => (previewEnabled() ? make() : []);
 const bySlug = <T extends { slug: string }>(items: T[], slug: string) => items.find((x) => x.slug === slug) ?? null;
 
-export const getProducts = async (): Promise<Product[]> => sample(sampleProducts);
+/** Real Qtonz products (mobile applications and games). */
+export const getProducts = async (): Promise<Product[]> => (PRODUCTS.length ? PRODUCTS : sample(sampleProducts));
 export const getProduct = async (slug: string) => bySlug(await getProducts(), slug);
 
-export const getPartners = async (): Promise<Partner[]> => sample(samplePartners);
+/** Real official partners. */
+export const getPartners = async (): Promise<Partner[]> => (PARTNERS.length ? PARTNERS : sample(samplePartners));
 
-export const getCultureEvents = async (): Promise<CultureEvent[]> => sample(sampleEvents);
+/** Real culture photographs, shown as one gallery with no event names or dates. */
+export const getCulturePhotos = async (): Promise<MediaItem[]> => CULTURE_PHOTOS;
+
+/** Dated events. None are published; sample events appear only when no real photographs exist. */
+export const getCultureEvents = async (): Promise<CultureEvent[]> =>
+  CULTURE_PHOTOS.length ? [] : sample(sampleEvents);
 export const getCultureEvent = async (slug: string) => bySlug(await getCultureEvents(), slug);
 
-export const getLeaders = async (): Promise<Leader[]> => sample(sampleLeaders);
+/** Real leadership records (supplied names, titles and portraits). */
+export const getLeaders = async (): Promise<Leader[]> => (LEADERS.length ? LEADERS : sample(sampleLeaders));
 export const getLeader = async (slug: string) => bySlug(await getLeaders(), slug);
 
 export const getArticles = async (): Promise<Article[]> => sample(sampleArticles);
@@ -93,20 +107,21 @@ export async function queryArticles({ category, q, page = 1 }: ArticleQuery): Pr
   };
 }
 
-export const getMilestones = async (): Promise<Milestone[]> => sample(sampleMilestones);
-export const getLocations = async (): Promise<OfficeLocation[]> => sample(sampleLocations);
-export const getSocialLinks = async (): Promise<SocialLink[]> => sample(sampleSocials);
+/** Real milestones and branches, as supplied by Qtonz. */
+export const getMilestones = async (): Promise<Milestone[]> =>
+  MILESTONES.length ? MILESTONES : sample(sampleMilestones);
+export const getLocations = async (): Promise<OfficeLocation[]> =>
+  LOCATIONS.length ? LOCATIONS : sample(sampleLocations);
+export const getSocialLinks = async (): Promise<SocialLink[]> =>
+  SOCIAL_LINKS.length ? SOCIAL_LINKS : sample(sampleSocials);
 
 /**
- * Infrastructure areas (the six areas named in the brief). Areas with supplied
- * photographs are real content and always shown; the others stay "pending" until
- * approved, public-safe material exists. No technical details are published.
+ * Infrastructure areas, built from the office photographs Qtonz supplied. Server and
+ * network, development environment and technical operations were removed at Qtonz's
+ * request (2026-12-12). No technical details are published.
  */
 export async function getInfrastructure(): Promise<InfrastructureArea[]> {
-  const pending = "Approved details and photographs for this area will be added.";
   return [
-    { slug: "server-network", name: "Server and network environment", summary: pending, media: [], pending: true },
-    { slug: "development", name: "Development environment", summary: pending, media: [], pending: true },
     {
       slug: "workstations",
       name: "Workstations",
@@ -130,7 +145,6 @@ export async function getInfrastructure(): Promise<InfrastructureArea[]> {
         OFFICE.cabinLounge,
       ],
     },
-    { slug: "technical-operations", name: "Technical operations", summary: pending, media: [], pending: true },
     {
       slug: "collaboration",
       name: "Meeting and collaboration spaces",
@@ -151,8 +165,12 @@ export async function getAbout(): Promise<AboutContent> {
   const preview = previewEnabled();
   const s = preview ? sampleAbout() : { story: [], achievements: [], facts: [] };
   return {
-    story: s.story,
-    storyIsPlaceholder: true,
+    story: [
+      "Qtonz began in 2012, when Piyush Kasundra founded it as an IT company.",
+      FOCUS,
+      "Our headquarters, Qtonz Infosoft Pvt. Ltd., is in Rajkot, India. Our second main branch, Qtonz Technology Global, is in Hanoi, Vietnam.",
+    ],
+    storyIsPlaceholder: false,
     philosophy: [
       { title: BRAND.tagline, text: "The official Qtonz tagline." },
       ...(preview
@@ -175,7 +193,8 @@ export async function getAbout(): Promise<AboutContent> {
   };
 }
 
-export const getContactChannels = async (): Promise<Fact[]> => sample(sampleContactChannels);
+export const getContactChannels = async (): Promise<Fact[]> =>
+  CONTACT_CHANNELS.length ? CONTACT_CHANNELS : sample(sampleContactChannels);
 
 export async function getLegal(kind: "privacy" | "terms"): Promise<LegalDocument | null> {
   if (!previewEnabled()) return null;

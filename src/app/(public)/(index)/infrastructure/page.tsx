@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Infrastructure",
-  description: "The technology environment and workspaces behind Qtonz products and people.",
+  description: "The workspaces behind Qtonz products and people.",
   path: "/infrastructure",
 });
 
@@ -21,11 +21,12 @@ export default async function InfrastructurePage() {
   return (
     <PageTransition>
       <PageHero
+        plain
         index="03"
         eyebrow="Infrastructure"
         title="The systems behind the work."
         size="lg"
-        intro="The technology environment and workspaces behind our products and our people."
+        intro="The workspaces behind our products and our people."
         className="bg-void"
         aside={
           <p className="flex items-center gap-3 text-label-mono text-[0.62rem] text-muted">
@@ -67,7 +68,7 @@ export default async function InfrastructurePage() {
         <div className="container-site">
           <h2 id="explorer-title" className="mb-12 flex items-center gap-3 text-label-mono text-muted">
             <span aria-hidden className="size-1.5 rotate-45 bg-volt" />
-            Explore the six areas
+            Explore the spaces
           </h2>
           <InfrastructureExplorer areas={areas} />
         </div>
@@ -81,8 +82,7 @@ export default async function InfrastructurePage() {
           <Reveal as="ul" stagger className="lg:col-span-5 lg:col-start-8">
             {[
               "Photographs appear only after they are approved for public use.",
-              "Internal addresses, network layouts and security details are never published.",
-              "Areas without approved material stay marked as pending.",
+              "Internal and security details are never published.",
             ].map((t) => (
               <li key={t} data-reveal-item className="flex gap-4 border-t border-line py-5 last:border-b">
                 <span aria-hidden className="mt-2 size-2 shrink-0 rotate-45 bg-fg" />

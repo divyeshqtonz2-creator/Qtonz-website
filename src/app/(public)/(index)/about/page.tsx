@@ -4,6 +4,8 @@ import { MediaFrame } from "@/components/media/MediaFrame";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Parallax } from "@/components/motion/Parallax";
 import { Reveal } from "@/components/motion/Reveal";
+import { ScrubText } from "@/components/motion/ScrubText";
+import { ClosingCTA } from "@/components/page/ClosingCTA";
 import { PageHero } from "@/components/page/PageHero";
 import { GlobalPresence } from "@/components/sections/home/GlobalPresence";
 import { JourneyTimeline } from "@/components/sections/home/Journey";
@@ -63,15 +65,18 @@ export default async function AboutPage() {
                     <Badge tone="placeholder">Placeholder text</Badge>
                   </div>
                 ) : null}
-                {about.story.map((p, i) => (
-                  <p
-                    key={i}
-                    data-reveal-item
-                    className={i === 0 ? "font-display-normal text-heading font-semibold" : "text-lead text-muted"}
-                  >
-                    {p}
-                  </p>
-                ))}
+                {about.story.map((p, i) =>
+                  i === 0 ? (
+                    // the opening line lights up word by word, like the homepage statement
+                    <ScrubText key={i} as="p" className="font-display-normal text-heading font-semibold">
+                      {p}
+                    </ScrubText>
+                  ) : (
+                    <p key={i} data-reveal-item className="text-lead text-muted">
+                      {p}
+                    </p>
+                  ),
+                )}
               </Reveal>
             ) : (
               <EmptyState title="The company story is being written.">
@@ -193,12 +198,10 @@ export default async function AboutPage() {
             <Button href="/leadership" variant="secondary" arrow>
               Meet the leadership
             </Button>
-            <Button href="/contact" variant="inverse" arrow magnetic>
-              Contact Qtonz
-            </Button>
           </div>
         </div>
       </Section>
+      <ClosingCTA />
     </PageTransition>
   );
 }

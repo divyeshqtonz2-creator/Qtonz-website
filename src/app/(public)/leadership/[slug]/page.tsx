@@ -68,7 +68,7 @@ export default async function LeaderPage({ params }: Props) {
                 trigger="mount"
                 splitBy="words"
                 delay={0.15}
-                className="mt-5 font-display-wide text-display-lg font-semibold uppercase"
+                className="mt-5 font-display-wide text-[clamp(2.25rem,4.6vw,5rem)] leading-[0.95] font-semibold break-words uppercase"
               >
                 {leader.name}
               </KineticText>
@@ -81,6 +81,11 @@ export default async function LeaderPage({ params }: Props) {
 
               <Reveal stagger className="mt-14 flex flex-col gap-6 border-t border-line pt-10">
                 <h2 className="text-label-mono text-muted">Profile</h2>
+                {leader.bio.length === 0 ? (
+                  <p data-profile-pending className="text-lead text-muted">
+                    The full profile is being prepared.
+                  </p>
+                ) : null}
                 {leader.bio.map((p, i) => (
                   <p
                     key={i}

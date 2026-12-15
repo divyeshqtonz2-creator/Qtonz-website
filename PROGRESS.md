@@ -274,6 +274,104 @@ Every page uses the Stage 2 design system and the homepage's visual language, wi
 - Detail pages have no skeleton loading state; that is the trade-off for returning a real 404 (D-035).
 - Homepage and design-system items from earlier stages are unchanged.
 
+### Addendum — culture and leadership photographs (2026-12-12)
+Qtonz added `Photos/Culture Photos` (50 files) and `Photos/Owners Photo` (4 files) after the stage was built.
+- **Leadership is now real content.** Four records with the name, title and portrait exactly as supplied in the file names: Piyush Kasundra (Founder & CEO), Jignesh Boricha (COO), Rajesh Sanandiya (CTO), Chirag Akabari (CPO). Biographies and focus areas are empty; the profile page says "The full profile is being prepared." All four are grouped as senior leadership because no board list was supplied.
+- **Culture is now real content.** 45 photographs in 31 events (2022 to 2026), newest first. Dates come from each photo's capture date; three events have only a month because their photos carry no capture date. Sample events and sample leaders are no longer shown.
+- **Event titles need confirmation.** Each title names what is visible (a banner or sign) or the festival that matches the celebration and its date. They are listed in `src/lib/content/culture.ts`.
+- **Not used (5 photos):** `[048545]`, `[048560]` and `[002448]` have no capture date; `IMG-20240528-WA0021` and `IMG-20240529-WA0009` include people from outside Qtonz.
+- `scripts/optimize-photos.mjs` writes web-sized copies to `public/images/{culture,leadership}` (16 MB + 0.3 MB) and their sizes to `src/lib/content/photo-manifest.json`. HEIC files are converted to JPG first into `Photos/Culture Photos/_converted`.
+- Archive tiles keep each photo's own shape so group photos are not cropped.
+- Checks: `tsc`, `eslint`, `prettier` clean; Vitest 39/39; `next build` passes; Playwright 120 passed, 2 skipped.
+- Needs Qtonz input: confirm event titles, the leadership order and grouping (board or senior), what "CPO" stands for, approval to publish photos that show children, and dates for the three undated photos.
+
+### Addendum — infrastructure areas reduced (2026-12-12)
+At Qtonz's request the infrastructure page no longer lists Server and network, Development environment or Technical operations. The explorer shows the three photographed areas: Workstations, Office infrastructure, and Meeting and collaboration spaces. Page copy no longer mentions pending areas. The explorer falls back to the first area if the selected one disappears.
+
+### Addendum — culture as one gallery, CPO title (2026-12-12)
+This replaces the culture part of the photographs addendum above.
+- At Qtonz's request the culture page shows every photograph as one gallery with **no event names, no dates and no filters**. 48 photographs (the three undated ones are now included). Each opens in the full-screen viewer.
+- No event pages are published: `/culture/[slug]` returns 404 and the sitemap lists no events. The route template stays for later use.
+- The homepage culture section shows six of the photographs with a link to the full gallery; its year and category filters were removed.
+- Still not used: `IMG-20240528-WA0021` and `IMG-20240529-WA0009` (they include people from outside Qtonz).
+- Chirag Akabari's title is now "Chief Product Officer", as confirmed by Qtonz.
+- Checks: `tsc`, `eslint`, `prettier` clean; Vitest 39/39; `next build` passes; Playwright 118 passed, 2 skipped.
+
+### Addendum — real products, story, partner, branches, leadership cards, full logo (2026-12-12)
+All of this is real content supplied by Qtonz and is shown with placeholders on or off.
+- **Products:** 60 products from `Product urls.txt` in two sections, Mobile Applications (53) and Games (7). `scripts/fetch-products.mjs` reads each product's name, one-line description and icon from its public Google Play listing into `src/lib/content/products-data.json` and `public/images/products` (2.1 MB). Ratings, install counts and publisher account names are not shown. The products page has a section filter and icon tiles; each product page shows the icon, area, platform, status and a "View on Google Play" link. The homepage shows the two areas with counts and icons. The line "We work in two major areas: mobile applications and games." appears on the homepage, the products page and the about page.
+- **Story:** the ten milestones 2012 to 2021 in Qtonz's own words (spelling and punctuation tidied) on the homepage journey and the about page. The about story is three sentences built only from supplied facts.
+- **Partner:** Google is the only partner. No logo or relationship description was supplied, so the name is shown as text with "Official partner of Qtonz."
+- **Branches:** Rajkot, India (Headquarters, Qtonz Infosoft Pvt. Ltd.) and Vietnam (Qtonz Technology Global).
+- **Leadership:** arch-shaped cards with round head-and-shoulders portraits, name and title, on the homepage and the leadership page. Crops are made by `scripts/crop-headshots.mjs`.
+- **Logo:** the header shows the full logo (mark and wordmark) on every page.
+- Still sample content: insights articles, social links, contact channels, legal pages, vision and philosophy text, achievements.
+- Checks: `tsc`, `eslint`, `prettier` clean; Vitest 42/42; `next build` passes; Playwright results are in the final report.
+- Needs Qtonz input: an approved Google partner logo or badge and the partnership wording; whether the store publisher names should be shown; product screenshots if wanted; the Vietnam city.
+
+### Addendum — black and orange theme, homepage scroll scenes (2026-12-14)
+Qtonz asked for a black and orange site with scroll motion, with two phone launch pages (vivo X500 Pro Max, realme P4 Power) as references. What was taken from them: a pure black canvas, one warm orange accent, light and glow instead of borders, pinned scroll scenes, giant numerals, a tilted colour band, and media that grows to fill the screen. No assets, text or code were copied.
+- **Theme (whole site):** black backgrounds, orange accent (#ff6a00) with amber and soft-orange supports. The colour tokens keep their old names (`volt`, `pulse`) but now hold orange values. The former light sections are a second, slightly lifted black. The 3D mark is copper with orange light.
+- **Homepage scenes:** hero with an orange glow and a giant ghost wordmark that swells on scroll; a centred statement that lights up word by word; Build / Create / Shape sliding in opposite directions; "Qtonz in numbers" with count-up numerals (60 products, 53 mobile applications, 7 games, founded 2012) and a tilted orange band; two rows of product icons drifting in opposite directions; an infrastructure scene where an office photo grows to full screen while pinned; orange contact section.
+- **Phones and reduced motion:** nothing is pinned; scenes show their final state.
+- New components: `motion/ScrollSlide`, `motion/CountUp`, `sections/home/Numbers`, `sections/home/IconRiver`; rewritten `Intro` and `Infrastructure`.
+- Inner pages have the new colours only; their layouts are unchanged until the homepage is approved.
+- Checks: `tsc`, `eslint`, `prettier` clean; Vitest 42/42; `next build` passes; Playwright results are in the final report.
+
+### Addendum — hero redesigned without the logo (2026-12-14)
+Qtonz did not like the hero and asked that the logo not be used in it.
+- The 3D logo, the ghost "QTONZ" wordmark and the phone logo poster are gone from the homepage hero. The header still carries the logo.
+- New hero: centred headline over a "runway" of real Qtonz product icons — five rows on a tilted plane streaming in opposite directions towards an orange horizon. The plane leans with the pointer and rises and flattens on scroll. Section shortcuts sit in a pill at the bottom on large screens; phones keep the scroll indicator.
+- Reduced motion: the rows stand still and nothing reacts to pointer or scroll.
+- The homepage no longer loads the 3D library at all. The 3D scene components remain in the project (used by the design-system demo page).
+- Tests: the two 3D hero tests were replaced by runway tests.
+
+### Addendum — homepage changes requested by Qtonz (2026-12-14)
+- **Removed:** the "Qtonz in numbers" section with its orange band, and the "Area 01/02" labels and product counts on the two product cards.
+- **Official partner:** with exactly one real partner the section is now a thank-you, not a list — Qtonz and Google joined by a live line, the headline "Thanks, Google, for everything." lighting up on scroll, and "Thank you" drifting behind. Google is shown by name only (no approved logo asset supplied). With more than one partner the earlier arrangement is used again.
+- **Leadership:** a scroll-driven roster. Names run down the page in large type; one tall portrait stays in view and changes to whoever is in focus (scroll, hover or keyboard). Phones show a full portrait card per person.
+- **Opening animation:** on every full page load, sparks spiral to the centre, a star ignites and an iris of light opens onto the page (about 2 seconds, pure CSS, never blocks clicks, different starting angle each load, off with reduced motion). It no longer plays only once per session.
+
 
 ## Next stage
 **Stage 5 — Backend core** (proposed): admin sign-in with MFA, permissions, rate limiting, validation schemas for every content type, media upload pipeline, contact inquiry storage and email, audit log. Wait for the Stage 5 brief before starting.
+
+## Homepage changes requested by Qtonz — products phone scene and globe scene (2026-12-14)
+
+- **Products**: the icon rows and the two area cards are replaced by one phone. On desktop the stage is pinned: the phone rises and switches on, the mobile applications appear on its screen, then the screen swipes to the games. "Mobile Applications" and "Games" are real tabs beside the phone; on phones and with reduced motion nothing is pinned and the tabs switch the screen. Every icon still opens its product. The homepage now previews up to 24 products per area.
+- **Global presence**: a dotted globe replaces the abstract one. A pin drops on Rajkot with "Qtonz Infosoft Pvt. Ltd.", the earth makes a full turn, then a pin drops on Vietnam with "Qtonz Technology Global". Pinned and scrubbed on desktop, plays once on phones, a still globe with both pins under reduced motion. The same scene is used on the about page.
+- The globe's land dots come from simplified, hand-drawn continent outlines (`scripts/build-globe-dots.mjs` → `src/lib/design/globe-land.ts`); it is decorative, not a map. No new packages were installed.
+- The second branch is in Hanoi, Vietnam (confirmed by Qtonz, 2026-12-15); the pin drops on Hanoi.
+- Removed: `IconRiver.tsx`, `DotGlobe.tsx`.
+
+## Globe scene reworked at Qtonz's request (2026-12-15)
+
+- New sequence: zoom in on India → pin drops on Rajkot with its name plate → zoom out → a dashed flight line with a plane is drawn to Hanoi → pin drops on Hanoi → zoom in on the city and its name plate appears → zoom out to show both pins and both name plates. The full-turn spin is gone.
+- Name plates redesigned: a numbered orange tab (01, 02), the company name in the display face, and the city below; one sits above its pin and the other below so they never collide.
+- The globe is drawn inside a soft circular lens so zooming never shows hard edges; land dots are denser (1.5° grid) to hold up when zoomed in.
+
+## Social links and contact details supplied by Qtonz (2026-12-15)
+
+- Instagram, LinkedIn and Facebook links are real and shown in the footer and on the contact page (they open in a new tab). Tracking parameters were removed from the addresses.
+- Email (hr@qtonz.com), phone (099982 83332) and the Rajkot address are shown in the footer and under "Direct contact" on the contact page. The email and phone are links.
+- These records are real, so they are published whether or not placeholder preview is on.
+
+## Homepage look and motion applied to the inner pages (2026-12-15)
+
+Requested by Qtonz. Infrastructure was deliberately left untouched (Qtonz has a separate idea for it).
+
+- **Shared page hero** (`PageHero`): orange glow on black and a giant ghost word that drifts as the page scrolls. Used by products, partners, culture, leadership, insights, about, contact and the legal pages. Infrastructure passes `plain` and looks as before.
+- **Shared closing** (`ClosingCTA`): the homepage's contact block (black field with an orange horizon — see the addendum below), with page-specific wording, on products, partners, culture, leadership, insights and about.
+- **Products**: drifting icon rows under the hero; catalogue tiles lift with an orange glow.
+- **Partners**: the single partner is shown with the homepage "Thanks, Google, for everything." scene instead of a one-row list. The list and filter return automatically if a second partner is added.
+- **Leadership**: the arch cards are replaced by the homepage roster (large names, sticky portrait that follows the scroll). `LeaderCard` removed.
+- **Culture**: drifting photo rows under the hero.
+- **About**: the opening line of the story lights up word by word; the globe scene and timeline were already shared.
+- New: `src/components/page/ClosingCTA.tsx`, `src/components/page/DriftRow.tsx`.
+- Not changed: detail pages (product, leader, article), the 404 page and the inquiry form keep their layouts in the black and orange colours.
+
+### Addendum — darker closing block and page-open blink (2026-12-15)
+
+- **Closing block redesigned.** The full orange field was too bright. `ClosingCTA` is now a black field with an orange horizon arc and glow rising from the bottom edge, an outlined band of drifting words, the headline in off-white and a ringed round button that fills orange on hover. The homepage `Contact` section now renders the same component (`id="contact"`).
+- **Blink on page open fixed.** React's page-enter view transition also fired during a full page load and painted above the opening animation's cover, so the page showed, went black, then showed again. `PageTransition` is now a client component that only animates in-app navigations (after the opening has finished). The opening ring also fades sooner so it no longer reads as a second flash.
+- Files: `src/components/page/ClosingCTA.tsx`, `src/components/sections/home/Contact.tsx`, `src/components/motion/PageTransition.tsx`, `src/styles/globals.css`, `tests/e2e/pages.spec.ts`.

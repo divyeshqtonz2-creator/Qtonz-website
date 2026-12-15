@@ -13,10 +13,10 @@ function rng(seed: number) {
 }
 
 const PALETTES = [
-  { bg: "#0f1220", a: "#2f6bff", b: "#8fb0ff" },
-  { bg: "#121509", a: "#c8f43a", b: "#e4ff8a" },
+  { bg: "#0c0c0d", a: "#ff8a2a", b: "#ffb680" },
+  { bg: "#140a02", a: "#ff6a00", b: "#ffb36b" },
   { bg: "#15171b", a: "#f3f2ed", b: "#8b9099" },
-  { bg: "#0b1a2e", a: "#2f6bff", b: "#c8f43a" },
+  { bg: "#1a0d02", a: "#ff8a2a", b: "#ff6a00" },
 ];
 
 /**

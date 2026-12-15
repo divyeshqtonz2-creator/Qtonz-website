@@ -66,5 +66,13 @@ Sample detail pages (for example `/products/sample-product-a`) exist only while 
 
 Links to pages that are not built yet show an "in build" message. Add a route to `src/config/routes.ts` when its page ships. All public pages are built as of Stage 4.
 
+## Products
+The product list is `Product urls.txt` (one Google Play link per line under a "Games" or "Android" heading). After changing it run `node scripts/fetch-products.mjs`; it needs internet access and rewrites `src/lib/content/products-data.json` and the icons in `public/images/products/`.
+
+Company milestones, branches and the partner list are in `src/lib/content/company.ts`. After changing a leader portrait run `node scripts/crop-headshots.mjs`.
+
+## Culture and leadership photographs
+Originals go in `Photos/Culture Photos/` and `Photos/Owners Photo/` (gitignored). Map each file to an event or leader in `scripts/optimize-photos.mjs`, run `node scripts/optimize-photos.mjs`, and the photo appears in the culture gallery (leaders also need an entry in `src/lib/content/leaders.ts`). The group names in the script only keep photos of one occasion together; they are not shown on the site. Convert HEIC files to JPG into `Photos/Culture Photos/_converted/` first.
+
 ## Office photographs
 Originals go in `Photos/Office Photo/` (gitignored). Run `node scripts/optimize-office-photos.mjs` to write web-sized copies to `public/images/office/`, then reference them in `src/lib/content/office.ts`. Check each photo for names, screens or documents before using it.

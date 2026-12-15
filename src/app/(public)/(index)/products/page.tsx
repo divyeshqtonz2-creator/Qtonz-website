@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/layout/Section";
-import { Marquee } from "@/components/motion/Marquee";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { ClosingCTA } from "@/components/page/ClosingCTA";
+import { DriftRows } from "@/components/page/DriftRow";
 import { PageHero } from "@/components/page/PageHero";
 import { ProductCatalogue } from "@/components/sections/products/ProductCatalogue";
-import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Diamond } from "@/components/ui/icons";
 import { getProducts } from "@/lib/content";
-import { toProductPreview } from "@/lib/content/home";
+import { FOCUS } from "@/lib/content/company";
+import { PRODUCT_SECTIONS } from "@/lib/content/products";
 import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Products",
-  description: "Products designed, built and owned by Qtonz.",
+  description: "Mobile applications and games designed, built and owned by Qtonz.",
   path: "/products",
 });
 
@@ -25,7 +25,7 @@ export default async function ProductsPage() {
         index="01"
         eyebrow="Products"
         title="Products we own."
-        intro="Designed, built and owned by Qtonz. Only our own products are listed here."
+        intro={`Designed, built and owned by Qtonz. ${FOCUS}`}
         className="bg-aurora"
         aside={
           <p
@@ -35,11 +35,25 @@ export default async function ProductsPage() {
             {String(products.length).padStart(2, "0")}
           </p>
         }
-      />
+      >
+        <DriftRows
+          className="mt-section-sm"
+          images={products.flatMap((p) => (p.logo?.type === "image" ? [p.logo.src] : []))}
+        />
+      </PageHero>
       <Section theme="dark" spacing="none" className="pb-section" aria-labelledby="page-title">
         <div className="container-site">
           {products.length ? (
-            <ProductCatalogue products={products.map(toProductPreview)} />
+            <ProductCatalogue
+              sections={[...new Set([...PRODUCT_SECTIONS, ...products.map((p) => p.category)])]}
+              products={products.map((p) => ({
+                slug: p.slug,
+                name: p.name,
+                summary: p.tagline,
+                section: p.category,
+                icon: p.logo?.type === "image" ? p.logo.src : undefined,
+              }))}
+            />
           ) : (
             <EmptyState title="The product catalogue is being prepared.">
               Qtonz products appear here as soon as they are published.
@@ -47,22 +61,12 @@ export default async function ProductsPage() {
           )}
         </div>
       </Section>
-      <section className="theme-light border-t border-line py-section-sm" aria-label="Talk to us about a product">
-        <Marquee duration={36} className="opacity-10" reverse>
-          <span
-            aria-hidden
-            className="flex items-center gap-10 pr-10 font-display-wide text-display-lg font-bold uppercase"
-          >
-            Ideas become products <Diamond className="size-8" />
-          </span>
-        </Marquee>
-        <div className="container-site -mt-6 flex flex-wrap items-center justify-between gap-6">
-          <p className="max-w-md text-lead text-muted">Want to know more about a Qtonz product?</p>
-          <Button href="/contact" variant="inverse" arrow magnetic size="lg">
-            Contact Qtonz
-          </Button>
-        </div>
-      </section>
+      <ClosingCTA
+        eyebrow="Talk to us"
+        title="Ideas become products."
+        action="Contact Qtonz"
+        band="Ideas become products"
+      />
     </PageTransition>
   );
 }

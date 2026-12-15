@@ -58,8 +58,22 @@ export default async function ContactPage() {
                 {channels.map((c) => (
                   <div key={c.label} data-reveal-item className="border-t border-line py-5 last:border-b">
                     <dt className="text-label-mono text-[0.6rem] text-muted">{c.label}</dt>
-                    <dd className="mt-2 flex flex-wrap items-center gap-3 font-display-normal text-subheading font-semibold">
-                      {c.isPlaceholder ? <Badge tone="placeholder">{c.value}</Badge> : c.value}
+                    <dd
+                      className={
+                        c.value.length > 40
+                          ? "mt-2 max-w-xs leading-relaxed text-fg"
+                          : "mt-2 flex flex-wrap items-center gap-3 font-display-normal text-subheading font-semibold"
+                      }
+                    >
+                      {c.isPlaceholder ? (
+                        <Badge tone="placeholder">{c.value}</Badge>
+                      ) : c.href ? (
+                        <a href={c.href} className="transition-colors hover:text-accent">
+                          {c.value}
+                        </a>
+                      ) : (
+                        c.value
+                      )}
                     </dd>
                   </div>
                 ))}
@@ -81,9 +95,10 @@ export default async function ContactPage() {
                           href={s.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center rounded-full border border-line px-4 text-sm hover:border-fg"
+                          className="inline-flex h-9 items-center rounded-full border border-line px-4 text-sm transition-colors hover:border-accent hover:text-accent"
                         >
                           {s.label}
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                       ) : (
                         <Badge tone="placeholder">{s.label} · pending</Badge>

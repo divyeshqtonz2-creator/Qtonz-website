@@ -10,11 +10,11 @@ export interface ColorToken {
 
 export const PALETTE: Record<"primary" | "secondary" | "accent", ColorToken[]> = {
   primary: [
-    { token: "void", hex: "#050607", role: "Deepest immersive background, overlays" },
-    { token: "ink", hex: "#0a0b0d", role: "Base dark environment" },
-    { token: "charcoal", hex: "#15171b", role: "Raised dark surfaces" },
-    { token: "graphite", hex: "#24272d", role: "Dividers, quiet fills" },
-    { token: "steel", hex: "#3a3f47", role: "Strong lines on dark" },
+    { token: "void", hex: "#000000", role: "Deepest immersive background, overlays" },
+    { token: "ink", hex: "#050505", role: "Base dark environment" },
+    { token: "charcoal", hex: "#111112", role: "Raised dark surfaces" },
+    { token: "graphite", hex: "#1c1c1e", role: "Dividers, quiet fills" },
+    { token: "steel", hex: "#343437", role: "Strong lines on dark" },
   ],
   secondary: [
     { token: "mist", hex: "#8b9099", role: "Secondary text on dark" },
@@ -24,12 +24,12 @@ export const PALETTE: Record<"primary" | "secondary" | "accent", ColorToken[]> =
     { token: "paper", hex: "#fafaf7", role: "Raised light surfaces" },
   ],
   accent: [
-    { token: "volt", hex: "#c8f43a", role: "Signature — active, alive, primary CTA" },
-    { token: "volt-deep", hex: "#8fb514", role: "Volt for marks on light" },
-    { token: "pulse", hex: "#2f6bff", role: "Electric blue — data, infra, links" },
-    { token: "pulse-deep", hex: "#1838a8", role: "Blue text on light" },
-    { token: "pulse-soft", hex: "#8fb0ff", role: "Blue text on dark" },
-    { token: "signal", hex: "#ffb547", role: "Status — beta / pending / placeholder" },
+    { token: "volt", hex: "#ff6a00", role: "Signature orange — active, alive, primary CTA" },
+    { token: "volt-deep", hex: "#c24e00", role: "Deep orange for marks" },
+    { token: "pulse", hex: "#ff8a2a", role: "Warm amber-orange — data, infra, links" },
+    { token: "pulse-deep", hex: "#8f3a00", role: "Deep orange on light" },
+    { token: "pulse-soft", hex: "#ffb680", role: "Soft orange text on dark" },
+    { token: "signal", hex: "#ffd166", role: "Status — beta / pending / placeholder" },
     { token: "danger", hex: "#ff5a4f", role: "Errors, destructive actions" },
   ],
 };

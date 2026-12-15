@@ -14,7 +14,7 @@ export function MarkPoster({ className, children }: { className?: string; childr
     >
       <div
         aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(45%_45%_at_50%_45%,rgb(47_107_255/0.28),transparent_70%)]"
+        className="absolute inset-0 bg-[radial-gradient(45%_45%_at_50%_45%,rgb(255_106_0/0.32),transparent_70%)]"
       />
       <div
         aria-hidden
@@ -22,7 +22,7 @@ export function MarkPoster({ className, children }: { className?: string; childr
       />
       <span
         aria-hidden
-        className="relative h-[32%] animate-float bg-gradient-to-b from-bone to-fog opacity-70 drop-shadow-[0_20px_60px_rgb(47_107_255/0.45)] md:h-[46%] md:opacity-100"
+        className="relative h-[32%] animate-float bg-gradient-to-b from-[#ffb36b] to-volt opacity-90 drop-shadow-[0_20px_60px_rgb(255_106_0/0.45)] md:h-[46%] md:opacity-100"
         style={{
           aspectRatio: "317.62 / 365.78",
           maskImage: "url(/brand/qtonz-mark.svg)",

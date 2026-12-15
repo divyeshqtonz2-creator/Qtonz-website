@@ -6,6 +6,7 @@ import { Logo } from "@/components/shared/Logo";
 import { Badge } from "@/components/ui/Badge";
 import { Diamond } from "@/components/ui/icons";
 import { PRIMARY_NAV } from "@/config/navigation";
+import { CONTACT } from "@/lib/content/company";
 import { getHomeContent } from "@/lib/content/home";
 import { BRAND } from "@/lib/seo/site";
 
@@ -40,6 +41,21 @@ export async function SiteFooter() {
           <p className="mt-8 max-w-xs text-mist">
             Building products, creating possibilities and shaping digital experiences.
           </p>
+          <address data-footer-contact className="mt-8 flex max-w-xs flex-col gap-3 text-sm text-mist not-italic">
+            <span>
+              {CONTACT.address.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </span>
+            <a href={`mailto:${CONTACT.email}`} className={linkClass}>
+              {CONTACT.email}
+            </a>
+            <a href={CONTACT.phoneHref} className={linkClass}>
+              {CONTACT.phone}
+            </a>
+          </address>
         </div>
 
         <nav aria-label="Footer" className="md:col-span-4">

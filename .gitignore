@@ -17,3 +17,6 @@ next-env.d.ts
 
 # Original photo sources (web-sized copies live in public/images)
 /Photos/
+
+# Local preview launcher (machine-specific paths)
+/.claude/
