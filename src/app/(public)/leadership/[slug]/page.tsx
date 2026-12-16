@@ -9,9 +9,16 @@ import { neighbours, PrevNext } from "@/components/page/PrevNext";
 import { SampleNote } from "@/components/page/SampleNote";
 import { Badge } from "@/components/ui/Badge";
 import { getLeader, getLeaders } from "@/lib/content";
+import { slugParams } from "@/lib/content/static-params";
 import { pageMetadata } from "@/lib/seo/site";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Every published record gets a page at build time; anything else is a 404. */
+export async function generateStaticParams() {
+  return slugParams(await getLeaders());
+}
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const leader = await getLeader((await params).slug);

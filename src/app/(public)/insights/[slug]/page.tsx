@@ -9,10 +9,17 @@ import { neighbours, PrevNext } from "@/components/page/PrevNext";
 import { SampleNote } from "@/components/page/SampleNote";
 import { ReadingProgress } from "@/components/sections/insights/ReadingProgress";
 import { getArticle, getArticles } from "@/lib/content";
+import { slugParams } from "@/lib/content/static-params";
 import type { ArticleBlock } from "@/lib/content/types";
 import { pageMetadata } from "@/lib/seo/site";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Every published record gets a page at build time; anything else is a 404. */
+export async function generateStaticParams() {
+  return slugParams(await getArticles());
+}
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle((await params).slug);

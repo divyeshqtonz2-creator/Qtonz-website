@@ -16,6 +16,12 @@ import { cn } from "@/lib/utils/cn";
 type Search = { category?: string | string[]; q?: string | string[]; page?: string | string[] };
 type Props = { searchParams: Promise<Search> };
 
+/**
+ * The static export (GitHub Pages) has no server to read the query string, so the listing
+ * is rendered once, unfiltered. Reading `searchParams` would force per-request rendering.
+ */
+const STATIC_EXPORT = process.env.STATIC_EXPORT === "true";
+
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
 
 /** Builds a listing URL, dropping empty values and page 1. */
@@ -29,7 +35,7 @@ function listingHref({ category, q, page }: { category?: string; q?: string; pag
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const sp = await searchParams;
+  const sp: Search = STATIC_EXPORT ? {} : await searchParams;
   const filtered = Boolean(one(sp.category) || one(sp.q) || one(sp.page));
   return pageMetadata({
     title: "Insights",
@@ -52,7 +58,7 @@ function Meta({ article }: { article: Article }) {
 }
 
 export default async function InsightsPage({ searchParams }: Props) {
-  const sp = await searchParams;
+  const sp: Search = STATIC_EXPORT ? {} : await searchParams;
   const category = one(sp.category);
   const q = one(sp.q)?.slice(0, 80);
   const page = Number(one(sp.page)) || 1;

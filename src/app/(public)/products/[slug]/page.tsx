@@ -14,9 +14,16 @@ import { Button } from "@/components/ui/Button";
 import { Play } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getProduct, getProducts } from "@/lib/content";
+import { slugParams } from "@/lib/content/static-params";
 import { pageMetadata } from "@/lib/seo/site";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Every published record gets a page at build time; anything else is a 404. */
+export async function generateStaticParams() {
+  return slugParams(await getProducts());
+}
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct((await params).slug);

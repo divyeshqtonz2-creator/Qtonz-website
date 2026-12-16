@@ -20,3 +20,6 @@ next-env.d.ts
 
 # Local preview launcher (machine-specific paths)
 /.claude/
+
+# Static export (npm run build:pages)
+/out/

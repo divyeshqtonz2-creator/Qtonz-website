@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/utils/base-path";
 import { cn } from "@/lib/utils/cn";
 
 type Variant = "lockup" | "mark" | "wordmark";
@@ -24,7 +25,8 @@ export function Logo({
   className?: string;
   label?: string;
 }) {
-  const { src, ratio } = ASSETS[variant];
+  const { src: file, ratio } = ASSETS[variant];
+  const src = withBasePath(file);
   return (
     <span
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}

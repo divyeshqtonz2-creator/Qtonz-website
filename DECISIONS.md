@@ -57,3 +57,10 @@
 ## D-052 — Products on a phone, offices on a globe (2026-12-14)
 
 Requested by Qtonz. Products are shown on a phone that switches on and moves from mobile applications to games as the page scrolls; the areas are also tabs so the content never depends on scrolling. Global presence is a scroll scene on a dotted globe with a pin drop per office. Offices carry optional `company` and `coordinates` fields; an office without coordinates gets no pin. The globe uses hand-drawn outlines generated at build time rather than a map dataset.
+
+## D-053 — Static export for GitHub Pages; public pages rendered at build time (2026-12-16)
+
+- **Decision:** the public site can be built as plain files (`npm run build:pages` → `out/`) and is published to GitHub Pages by `.github/workflows/pages.yml`. To make that possible, public pages are now rendered at build time instead of per request (this replaces the per-request rendering of D-006 until the database integration stage).
+- **Why:** GitHub Pages serves files only: no Node server, no database, no API routes. All public content currently comes from typed files in `src/lib/content`, so nothing is lost.
+- **How:** `STATIC_EXPORT=true` switches `next.config.ts` to `output: "export"` with a base path and a pass-through image loader. Server-only routes are named `*.server.ts` (`api/health/route.server.ts`) so the export does not see them. Detail routes list their pages with `generateStaticParams`; raw asset URLs go through `withBasePath`.
+- **Consequences:** the placeholder-preview flag (`SHOW_PLACEHOLDER_CONTENT`) is read when the site is built, not at request time. The static site always builds with it off. On the static site the insights listing ignores query-string filters, the inquiry form validates but cannot store or send messages, and security headers from `next.config.ts` do not apply. The Control Center (admin, database, uploads, email) cannot run on GitHub Pages and will need a Node host.

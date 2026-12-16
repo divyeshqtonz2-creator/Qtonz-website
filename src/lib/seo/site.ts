@@ -8,7 +8,9 @@ export const BRAND = {
 } as const;
 
 export function absoluteUrl(path = "/"): string {
-  return new URL(path, publicEnv.siteUrl).toString();
+  // Keeps a sub-path in the site URL (GitHub Pages serves the site under /<repository>).
+  const base = publicEnv.siteUrl.replace(/\/+$/, "");
+  return path === "/" ? `${base}/` : `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 /** Consistent per-page metadata: title, description, canonical URL and Open Graph. */

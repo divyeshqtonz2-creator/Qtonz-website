@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { getArticles, getCultureEvents, getLeaders, getProducts } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo/site";
 
-// Built per request so newly published records appear without a rebuild.
-export const dynamic = "force-dynamic";
+// Built with the site (content is file-based until the database integration stage).
+export const dynamic = "force-static";
 
 const STATIC_ROUTES: Array<{ path: string; priority: number }> = [
   { path: "/", priority: 1 },

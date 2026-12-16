@@ -53,6 +53,15 @@ $env:Path = "$env:USERPROFILE\tools\node-v26.15.0-win-x64;$env:Path"
 | `db:migrate` / `db:deploy` / `db:seed` / `db:studio` | Prisma |
 | `admin:create` / `admin:reset-mfa` | Admin CLI (added in Stage 5) |
 
+## GitHub Pages (static site)
+
+The public site can be published as plain files:
+
+- `npm run build:pages` writes the static site to `out/`. Set `NEXT_PUBLIC_BASE_PATH` (for example `/Qtonz-website`) and `NEXT_PUBLIC_SITE_URL` when it is served from a sub-path.
+- `.github/workflows/pages.yml` runs that build and deploys it on every push to `main`. One-time setup: repository Settings → Pages → Source: **GitHub Actions**.
+- Placeholder content is always off in this build. The preview flag is read at build time, so a server build that should show placeholders must be built with `SHOW_PLACEHOLDER_CONTENT=true`.
+- Not available on the static site: the Control Center, the database, API routes, sending the inquiry form, and insights filters. See D-053 in `DECISIONS.md`.
+
 ## Brand assets
 The official logo is in `public/brand/`. Use the `<Logo>` component; see DESIGN_SYSTEM.md → Logo.
 

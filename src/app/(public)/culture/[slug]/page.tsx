@@ -9,9 +9,16 @@ import { neighbours, PrevNext } from "@/components/page/PrevNext";
 import { SampleNote } from "@/components/page/SampleNote";
 import { Play } from "@/components/ui/icons";
 import { getCultureEvent, getCultureEvents } from "@/lib/content";
+import { slugParams } from "@/lib/content/static-params";
 import { pageMetadata } from "@/lib/seo/site";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Every published record gets a page at build time; anything else is a 404. */
+export async function generateStaticParams() {
+  return slugParams(await getCultureEvents());
+}
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getCultureEvent((await params).slug);

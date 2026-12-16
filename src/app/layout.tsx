@@ -5,6 +5,7 @@ import { IntroLoader } from "@/components/shared/IntroLoader";
 import { Toaster } from "@/components/ui/Toaster";
 import { publicEnv } from "@/lib/env";
 import { BRAND } from "@/lib/seo/site";
+import { withBasePath } from "@/lib/utils/base-path";
 import "@/styles/globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
   title: { default: `${BRAND.shortName} — ${BRAND.tagline}`, template: `%s · ${BRAND.shortName}` },
   applicationName: BRAND.shortName,
-  icons: { icon: "/brand/qtonz-mark.svg" },
+  icons: { icon: withBasePath("/brand/qtonz-mark.svg") },
   // Indexing is switched on at public launch (SEO stage).
   robots: { index: false, follow: false },
 };
