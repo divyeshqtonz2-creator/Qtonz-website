@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!leader) return { title: "Profile not found" };
   return pageMetadata({
     title: leader.isPlaceholder ? "Leadership profile (sample)" : leader.name,
-    description: `${leader.name} — ${leader.role}`,
+    description: `${leader.name} - ${leader.role}`,
     path: `/leadership/${leader.slug}`,
     noindex: leader.isPlaceholder,
   });
@@ -90,7 +90,7 @@ export default async function LeaderPage({ params }: Props) {
                 <h2 className="text-label-mono text-muted">Profile</h2>
                 {leader.bio.length === 0 ? (
                   <p data-profile-pending className="text-lead text-muted">
-                    The full profile is being prepared.
+                    Full profile coming soon.
                   </p>
                 ) : null}
                 {leader.bio.map((p, i) => (

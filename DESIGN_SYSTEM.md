@@ -1,6 +1,6 @@
 # Design System — The Living Ecosystem
 
-> Implemented in Stage 2. Live reference: **`/design-system`** (noindex). Tokens live in `src/styles/globals.css`. The demo manifest `src/lib/design/tokens.ts` is test-locked to it.
+> Implemented in Stage 2. The `/design-system` demo page was removed at Qtonz's request (2026-12-17); the live site is the reference. Tokens live in `src/styles/globals.css`. The demo manifest `src/lib/design/tokens.ts` is test-locked to it.
 
 > **Theme update, 2026-12-14 (D-047): black and orange.** The colour values below this note are superseded. Current values: `void` #000000, `ink` #050505, `charcoal` #111112, `graphite` #1C1C1E; accent `volt` #FF6A00 (signature orange), `volt-deep` #C24E00, `pulse` #FF8A2A, `pulse-soft` #FFB680, `signal` #FFD166. Token names are unchanged. `.theme-light` is now a lifted black (#0B0B0C), so every section is dark. The source of truth is `src/styles/globals.css` and `src/lib/design/tokens.ts`.
 

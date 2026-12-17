@@ -14,13 +14,13 @@ export interface NavItem {
 }
 
 const ITEMS: Array<Omit<NavItem, "available">> = [
-  { label: "Home", href: "/", description: "Enter the Living Ecosystem." },
+  { label: "Home", href: "/", description: "Back to the start." },
   {
     label: "Products",
     href: "/products",
     description: "Products designed, built and owned by Qtonz.",
   },
-  { label: "Partners", href: "/partners", description: "Our verified official business partners." },
+  { label: "Partners", href: "/partners", description: "Who we work with." },
   {
     label: "Infrastructure",
     href: "/infrastructure",

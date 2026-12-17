@@ -87,10 +87,11 @@ describe("home content", () => {
 
 describe("route registry", () => {
   it("knows which routes exist", () => {
-    for (const href of ["/", "/design-system", "#products", "/products", "/products/sample-product-a", "/contact?x=1"])
+    for (const href of ["/", "#products", "/products", "/products/sample-product-a", "/contact?x=1"])
       expect(isRouteBuilt(href)).toBe(true);
     expect(isRouteBuilt("/legal/privacy")).toBe(true);
     expect(isRouteBuilt("/careers")).toBe(false);
+    expect(isRouteBuilt("/design-system")).toBe(false);
     expect(isRouteBuilt("/legal")).toBe(false);
     expect(isRouteBuilt("/productsx")).toBe(false);
   });

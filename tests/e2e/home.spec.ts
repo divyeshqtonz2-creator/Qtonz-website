@@ -42,7 +42,7 @@ test.describe("homepage", () => {
 
   test("explore button scrolls to the introduction", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Explore the ecosystem" }).click();
+    await page.getByRole("button", { name: "Explore our work" }).click();
     await expect(page.locator("#intro")).toBeInViewport({ ratio: 0.2 });
   });
 
@@ -60,10 +60,7 @@ test.describe("homepage", () => {
   test("ecosystem index links jump to their sections", async ({ page, isMobile }) => {
     test.skip(isMobile, "index is shown on large screens; phones use the menu and buttons");
     await page.goto("/");
-    await page
-      .getByRole("navigation", { name: "Explore the ecosystem" })
-      .getByRole("link", { name: "Insights" })
-      .click();
+    await page.getByRole("navigation", { name: "Explore our work" }).getByRole("link", { name: "Insights" }).click();
     await expect(page).toHaveURL(/#insights$/);
     await expect(page.locator("#insights")).toBeInViewport();
   });
@@ -149,8 +146,11 @@ test.describe("homepage", () => {
     const loader = page.locator(".intro-loader");
     await expect(loader).toHaveCSS("pointer-events", "none");
     await expect(loader).toBeHidden({ timeout: 6000 });
-    await page.reload({ waitUntil: "commit" }); // the animation starts before the page finishes loading
-    await expect(loader).toBeVisible();
+    // a reload gets a fresh cover running the same animation again (checked by its
+    // animation rather than by catching it on screen, which depends on machine speed)
+    await page.reload({ waitUntil: "commit" });
+    await expect(loader).toHaveCSS("animation-name", "intro-iris");
+    await expect(loader).toHaveCSS("pointer-events", "none");
     await expect(loader).toBeHidden({ timeout: 6000 });
   });
 
@@ -169,11 +169,22 @@ test.describe("homepage", () => {
     const rows = page.locator("#leadership [data-leader-row]");
     await expect(rows).toHaveCount(4);
     await expect(rows.nth(3).getByRole("link")).toHaveAttribute("href", "/leadership/chirag-akabari");
-    if (!isMobile) {
-      // scrolling a name to the middle of the screen puts that person in focus
-      await rows.nth(2).evaluate((el) => el.scrollIntoView({ block: "center" }));
-      await expect(rows.nth(2)).toHaveAttribute("data-active", "true");
-    }
+    // scrolling a name to the focus line puts that person in focus (lower on phones,
+    // where the portrait stays pinned above the names)
+    const line = isMobile ? 0.78 : 0.55;
+    await rows.nth(2).evaluate((el, at) => {
+      const r = el.getBoundingClientRect();
+      window.scrollBy(0, r.top + r.height / 2 - window.innerHeight * at);
+    }, line);
+    await expect(rows.nth(2)).toHaveAttribute("data-active", "true");
+    await expect(page.locator("#leadership [data-leader-portrait]")).toBeVisible();
+  });
+
+  test("scroll scenes run on phones and tablets too", async ({ page }) => {
+    await page.goto("/");
+    // products phone, infrastructure photo, journey track and globe are all pinned scenes
+    await expect(page.locator(".pin-spacer")).toHaveCount(4);
+    await expect(page.locator("#products .pin-spacer")).toBeAttached();
   });
 
   test("culture: photographs open the lightbox; no filters, names or dates", async ({ page }) => {
@@ -218,6 +229,11 @@ test.describe("homepage", () => {
     await expect(footer.getByRole("link", { name: "099982 83332" })).toHaveAttribute("href", "tel:+919998283332");
     await expect(footer.getByText(/Diva Heights, Kalavad Road/)).toBeVisible();
     await expect(footer.getByText("Pending")).toHaveCount(0);
+    // round social buttons and the Google reviews badge
+    await expect(footer.getByRole("list", { name: "Social media" }).getByRole("link")).toHaveCount(3);
+    const reviews = footer.getByRole("link", { name: /Reviewed on Google: 4\.9 out of 5 stars from 1,271 reviews/ });
+    await expect(reviews).toHaveAttribute("href", /google\.com\/maps/);
+    await expect(reviews).toHaveAttribute("target", "_blank");
     await expect(footer.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Home" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/legal/privacy");
     await expect(footer.getByRole("link", { name: "Terms and Conditions" })).toHaveAttribute("href", "/legal/terms");

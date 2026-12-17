@@ -50,7 +50,7 @@ describe("content repository with preview off (what production publishes)", () =
     expect(about.storyIsPlaceholder).toBe(false);
     expect(about.story.join(" ")).toMatch(/2012.*Piyush Kasundra.*mobile applications and games.*Rajkot.*Vietnam/);
     expect(about.achievements).toHaveLength(0);
-    expect(about.philosophy).toEqual([{ title: BRAND.tagline, text: "The official Qtonz tagline." }]);
+    expect(about.philosophy).toEqual([{ title: BRAND.tagline, text: "The line we work by." }]);
     expect(about.facts.map((f) => f.value)).toEqual([BRAND.legalName, BRAND.tagline]);
   });
 });

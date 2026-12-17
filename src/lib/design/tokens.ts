@@ -24,12 +24,12 @@ export const PALETTE: Record<"primary" | "secondary" | "accent", ColorToken[]> =
     { token: "paper", hex: "#fafaf7", role: "Raised light surfaces" },
   ],
   accent: [
-    { token: "volt", hex: "#ff6a00", role: "Signature orange — active, alive, primary CTA" },
+    { token: "volt", hex: "#ff6a00", role: "Signature orange - active, alive, primary CTA" },
     { token: "volt-deep", hex: "#c24e00", role: "Deep orange for marks" },
-    { token: "pulse", hex: "#ff8a2a", role: "Warm amber-orange — data, infra, links" },
+    { token: "pulse", hex: "#ff8a2a", role: "Warm amber-orange - data, infra, links" },
     { token: "pulse-deep", hex: "#8f3a00", role: "Deep orange on light" },
     { token: "pulse-soft", hex: "#ffb680", role: "Soft orange text on dark" },
-    { token: "signal", hex: "#ffd166", role: "Status — beta / pending / placeholder" },
+    { token: "signal", hex: "#ffd166", role: "Status - beta / pending / placeholder" },
     { token: "danger", hex: "#ff5a4f", role: "Errors, destructive actions" },
   ],
 };
@@ -40,7 +40,7 @@ export const TYPE_SCALE = [
   { token: "display-lg", sample: "Ideas become products", note: "42 → 120px · section titles" },
   { token: "display-md", sample: "The people behind the vision", note: "32 → 76px · sub-sections" },
   { token: "heading", sample: "Infrastructure explorer", note: "24 → 40px · component titles" },
-  { token: "subheading", sample: "Connected with purpose", note: "19 → 26px" },
+  { token: "subheading", sample: "Who we work with", note: "19 → 26px" },
   {
     token: "lead",
     sample: "Building products, creating possibilities and shaping digital experiences.",

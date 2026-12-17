@@ -18,9 +18,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const PRINCIPLES = [
-  { title: "Verified", text: "A partner is listed only after the relationship is verified." },
-  { title: "Approved", text: "Logos appear only with the partner’s approval." },
-  { title: "Official", text: "Tools and platforms we simply use are not partners and are not listed." },
+  { title: "Real", text: "We list a company here only when the partnership is real and current." },
+  { title: "Agreed", text: "We show a partner’s logo only with their permission." },
+  { title: "Official", text: "Tools we simply use every day are not listed as partners." },
 ];
 
 export default async function PartnersPage() {
@@ -31,7 +31,7 @@ export default async function PartnersPage() {
       <PageHero
         index="02"
         eyebrow="Official partners"
-        title="Connected with purpose."
+        title="The partner we build with."
         theme="light"
         intro="Our official partner."
       />
@@ -54,7 +54,7 @@ export default async function PartnersPage() {
               </>
             ) : (
               <EmptyState title="Partner announcements are on the way.">
-                Official partners are listed here once each relationship is verified.
+                We will introduce our partners here soon.
               </EmptyState>
             )}
           </div>
@@ -62,7 +62,7 @@ export default async function PartnersPage() {
       )}
       <Section theme="dark" spacing="sm" aria-labelledby="listing-title">
         <h2 id="listing-title" className="sr-only">
-          How partners are listed
+          How we list partners
         </h2>
         <Reveal as="ul" stagger className="container-site grid gap-10 md:grid-cols-3">
           {PRINCIPLES.map((p, i) => (
@@ -76,12 +76,7 @@ export default async function PartnersPage() {
           ))}
         </Reveal>
       </Section>
-      <ClosingCTA
-        eyebrow="Work with us"
-        title="Let’s build together."
-        action="Contact Qtonz"
-        band="Connected with purpose"
-      />
+      <ClosingCTA eyebrow="Work with us" title="Let’s build together." action="Contact Qtonz" band="Thanks, Google" />
     </PageTransition>
   );
 }

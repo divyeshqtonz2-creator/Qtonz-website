@@ -14,7 +14,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),
-  title: { default: `${BRAND.shortName} — ${BRAND.tagline}`, template: `%s · ${BRAND.shortName}` },
+  title: { default: `${BRAND.shortName} - ${BRAND.tagline}`, template: `%s · ${BRAND.shortName}` },
   applicationName: BRAND.shortName,
   icons: { icon: withBasePath("/brand/qtonz-mark.svg") },
   // Indexing is switched on at public launch (SEO stage).
@@ -31,7 +31,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
-      <body className="bg-ink font-sans text-bone antialiased">
+      {/* Browser extensions (ColorZilla adds cz-shortcut-listen) write attributes onto <body>
+          before React loads; this keeps that from being reported as a hydration mismatch. */}
+      <body className="bg-ink font-sans text-bone antialiased" suppressHydrationWarning>
         <IntroLoader />
         <CursorProvider>{children}</CursorProvider>
         <Toaster />

@@ -24,7 +24,7 @@ export default function NotFound() {
             4
           </p>
           <h1 id="nf-title" className="mt-10 font-display-wide text-display-lg font-semibold uppercase">
-            Lost in the ecosystem.
+            This page isn’t here.
           </h1>
           <p className="mt-6 max-w-lg text-lead text-muted">The page you’re looking for doesn’t exist or has moved.</p>
           <div className="mt-10">

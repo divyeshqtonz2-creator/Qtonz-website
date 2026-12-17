@@ -17,7 +17,7 @@ export function PartnersSection({ partners }: { partners: PartnerSlot[] }) {
           index="03"
           eyebrow="Official partners"
           id="partners-title"
-          title="Connected with purpose."
+          title="Who we work with."
           size="lg"
         />
         <div className="mt-section-sm">
@@ -25,7 +25,7 @@ export function PartnersSection({ partners }: { partners: PartnerSlot[] }) {
             <PartnerConstellation partners={partners} />
           ) : (
             <EmptyState title="Partner announcements are on the way.">
-              Official partners are listed here once each relationship is verified.
+              We will introduce our partners here soon.
             </EmptyState>
           )}
         </div>

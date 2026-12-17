@@ -384,3 +384,28 @@ Requested by Qtonz. Infrastructure was deliberately left untouched (Qtonz has a 
 - **Not done / needs the owner:** GitHub Pages must be switched on in the repository settings (Source: GitHub Actions), and a private repository needs a paid GitHub plan for Pages. The live deployment has not been verified.
 - **Limits of the static site:** no admin, database or API; the inquiry form cannot send; insights filters need a server.
 - Files: `next.config.ts`, `scripts/build-pages.mjs`, `.github/workflows/pages.yml`, `src/lib/utils/base-path.ts`, `src/lib/images/static-loader.ts`, `src/lib/content/static-params.ts`, `src/app/api/health/route.server.ts`, the four `[slug]/page.tsx` files, `src/app/(public)/layout.tsx`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/lib/seo/site.ts`, `src/app/layout.tsx`, `src/components/shared/Logo.tsx`, `src/app/(public)/(index)/insights/page.tsx`.
+
+### Addendum - plain dashes and wording pass (2026-12-16)
+
+- Every long dash in visible text (page titles, section labels, two product summaries, the design-system page) is now a normal dash. The static build's HTML was scanned: none left.
+- Stiff or internal-sounding lines were rewritten in plainer language (menu descriptions, partners page, about story and timeline intro, 404 heading, hero button, branch note, empty states). Text supplied by Qtonz (headline, tagline, milestones, product summaries) was not reworded.
+- Tests updated for the new wording.
+
+### Addendum - footer badge and full motion on phones (2026-12-17)
+
+- **Footer:** "Follow us" now shows round outlined buttons for Instagram, LinkedIn and Facebook, and a "Reviewed on Google" badge (4.9 stars, 1,271 reviews, linking to the Google listing search). The rating and count are from the Qtonz Google listing screenshot Qtonz supplied; they live in `GOOGLE_REVIEWS` in `src/lib/content/company.ts` and must be updated by hand. YouTube is ready as an icon but not shown, because no YouTube link has been supplied.
+- **Motion on phones and tablets:** the products phone, infrastructure photo, company timeline and globe scenes are pinned and scrubbed on every screen size, and the leadership portrait stays pinned above the names on phones. The hero's product runway sways on touch screens (there is no pointer to follow). See D-054.
+- **Checked:** screenshots of every scene on a Pixel 7 and an 820 px tablet; no page overflow, no console errors. Fixed: the leadership portrait glow widened the page on phones; the portrait was cropped too wide on tablets.
+- Files: `src/components/layout/FooterConnect.tsx` (new), `SiteFooter.tsx`, `src/components/ui/icons.tsx`, `src/lib/content/company.ts`, `src/lib/motion/gsap.ts`, home sections `Products`, `Leadership`, `Journey`, `Infrastructure`, `GlobalPresence`, `Hero`; tests in `tests/e2e/home.spec.ts`.
+
+### Addendum - new header and menu (2026-12-17)
+
+- **Header:** a floating glass bar instead of the plain transparent strip. Logo on the left; on large screens, quick links to Products, Infrastructure, Culture, Leadership and About Qtonz (the current page is orange with a dot); an orange "Let's talk" button to the contact page; and a round-ended Menu button. It still hides when scrolling down and returns when scrolling up.
+- **Menu:** opens with an orange curtain followed by the black panel, then the entries rise in. Numbered entries in large type with a round arrow that fills orange on hover; on large screens a photograph (or product icons for Products) changes with the entry in focus. Email, phone and the social buttons sit at the bottom. Close sits exactly where Menu was. Native dialog behaviour is unchanged (focus trap, Escape, focus returns to the Menu button, scroll lock); reduced motion opens it instantly.
+- Files: `src/components/navigation/SiteHeader.tsx`, `src/components/navigation/FullscreenMenu.tsx`, `src/config/menu-previews.ts` (new).
+
+### Addendum - footer spacing, design-system page removed (2026-12-17)
+
+- **Footer:** four even columns on large screens (brand, Explore, Contact, Follow us), two on tablets, one on phones, with the same heading style and spacing in each. The bottom row is copyright, legal links and back to top. The duplicate "Contact Qtonz" link was dropped (Contact is in Explore and in the header).
+- **Design-system page removed** at Qtonz's request: the page, its demo components, its footer link and its route are gone; `/design-system` is now a 404. Its menu, reduced-motion and cursor tests moved to `tests/e2e/site.spec.ts`; tests that only exercised demo widgets were dropped. The 3D components in `src/components/three` are no longer used by any page.
+- **Menu fixes:** closing the menu right after opening it, or the page changing while it closes, could leave it open; both are fixed.

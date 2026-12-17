@@ -98,6 +98,17 @@ export const SOCIAL_LINKS: SocialLink[] = [
 ];
 
 /** Public contact details for the Rajkot headquarters, supplied by Qtonz (2026-12-15). */
+/**
+ * Google rating shown in the footer badge, from the Qtonz Infosoft Pvt. Ltd. Google
+ * listing as supplied by Qtonz (2026-12-17). It does not update itself: change it here
+ * when the listing changes.
+ */
+export const GOOGLE_REVIEWS = {
+  rating: 4.9,
+  count: 1271,
+  href: "https://www.google.com/maps/search/?api=1&query=Qtonz+Infosoft+Pvt.+Ltd.+Rajkot",
+} as const;
+
 export const CONTACT = {
   email: "hr@qtonz.com",
   /** As Qtonz writes it; the link dials the international form. */

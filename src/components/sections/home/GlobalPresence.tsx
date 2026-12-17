@@ -15,12 +15,11 @@ const PLANE_PATH =
   "M495 255c0 23-37 42-85 42H330L205 458a14 14 0 0 1-13 8h-34a14 14 0 0 1-13-19l65-150h-98l-37 44a22 22 0 0 1-17 8H30a14 14 0 0 1-13-18l21-76-21-76a14 14 0 0 1 13-18h28a22 22 0 0 1 17 8l37 44h98L145 65a14 14 0 0 1 13-19h34a14 14 0 0 1 13 8l125 159h80c48 0 85 19 85 42Z";
 
 /**
- * Section 10 — global presence. A scroll scene on a dotted globe: the view zooms in on
+ * Section 10 - global presence. A scroll scene on a dotted globe: the view zooms in on
  * the first office and a pin drops; it zooms out and a flight line is drawn to the next
  * office, where a second pin drops and the view zooms in again; it ends zoomed out with
- * every pin and name plate showing. Pinned and scrubbed on desktop; on phones it plays
- * once when it scrolls into view; with reduced motion it is a still globe showing every
- * pin. The list beside the globe is the accessible version of the same information.
+ * every pin and name plate showing. Pinned and scrubbed on every screen size; with
+ * reduced motion it is a still globe showing every pin. The list beside the globe is the accessible version of the same information.
  */
 export function GlobalPresence({ locations }: { locations: LocationPreview[] }) {
   const root = useRef<HTMLElement>(null);
@@ -220,7 +219,7 @@ export function GlobalPresence({ locations }: { locations: LocationPreview[] }) 
           defaults: { ease: "none" },
           onUpdate: draw,
           scrollTrigger: scrub
-            ? { trigger: stage.current, start: "top top", end: "+=360%", pin: true, scrub: 0.6 }
+            ? { trigger: stage.current, start: "top top", end: "+=360%", pin: true, scrub: 0.6, anticipatePin: 1 }
             : { trigger: stage.current, start: "top 60%", once: true },
         });
         const parts = markers.map((m) => ({
@@ -294,8 +293,7 @@ export function GlobalPresence({ locations }: { locations: LocationPreview[] }) 
       };
 
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => build(true));
-      mm.add("(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)", () => build(false));
+      mm.add("(prefers-reduced-motion: no-preference)", () => build(true));
       return () => ro.disconnect();
     },
     { scope: root, dependencies: [pinKey] },
@@ -310,10 +308,13 @@ export function GlobalPresence({ locations }: { locations: LocationPreview[] }) 
     >
       <div
         ref={stage}
-        className="container-site grid min-h-svh items-center gap-10 py-section-sm lg:grid-cols-12 lg:gap-8 lg:py-24"
+        className="container-site grid min-h-svh content-center items-center gap-4 pt-20 pb-6 motion-reduce:py-section-sm lg:grid-cols-12 lg:gap-8 lg:py-24"
       >
         <div className="relative lg:col-span-7">
-          <div data-globe className="relative mx-auto aspect-square w-full max-w-[min(44rem,82svh)]">
+          <div
+            data-globe
+            className="relative mx-auto aspect-square w-full max-w-[min(44rem,48svh)] lg:max-w-[min(44rem,82svh)]"
+          >
             <canvas
               ref={canvas}
               aria-hidden
@@ -370,12 +371,12 @@ export function GlobalPresence({ locations }: { locations: LocationPreview[] }) 
         <div className="lg:col-span-5">
           <SectionHeading index="09" eyebrow="Global presence" id="presence-title" title="Where we are." size="lg" />
           {locations.length ? (
-            <ul className="mt-10">
+            <ul className="mt-5 lg:mt-10">
               {locations.map((l) => (
                 <li
                   key={l.name}
                   data-location-pinned={l.coordinates && !l.isPlaceholder ? "" : undefined}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line py-6 last:border-b"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line py-3 last:border-b lg:gap-y-2 lg:py-6"
                 >
                   <span className="flex items-center gap-4">
                     <span aria-hidden className="size-2.5 rotate-45 rounded-[1px] bg-pulse" />
@@ -390,12 +391,12 @@ export function GlobalPresence({ locations }: { locations: LocationPreview[] }) 
               ))}
             </ul>
           ) : (
-            <EmptyState title="Locations are being verified." className="mt-12">
-              Each office appears here once its details are confirmed.
+            <EmptyState title="Office details are on the way." className="mt-12">
+              We will add our offices here soon.
             </EmptyState>
           )}
-          <p className="mt-8 max-w-sm text-sm text-muted">
-            Only verified locations are listed. Addresses are shown after approval.
+          <p className="mt-8 hidden max-w-sm text-sm text-muted lg:block">
+            Headquarters in Rajkot, with a second office in Hanoi.
           </p>
         </div>
       </div>

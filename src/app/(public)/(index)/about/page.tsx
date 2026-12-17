@@ -126,7 +126,7 @@ export default async function AboutPage() {
             title="How we got here."
             size="md"
             layout="split"
-            intro="The milestones that shaped Qtonz, in order."
+            intro="From one person in 2012 to a team of 125+."
           />
         </div>
         <div className="mt-section-sm">
@@ -150,7 +150,7 @@ export default async function AboutPage() {
         <div className="container-site grid gap-16 border-t border-line pt-section-sm lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h2 id="achievements-title" className="font-display-wide text-display-md font-semibold uppercase">
-              Verified achievements
+              Achievements
             </h2>
             {about.achievements.length ? (
               <Reveal as="ul" stagger className="mt-10">
@@ -170,8 +170,8 @@ export default async function AboutPage() {
                 ))}
               </Reveal>
             ) : (
-              <EmptyState title="Achievements are being verified." className="mt-10">
-                Only achievements Qtonz has confirmed are listed here.
+              <EmptyState title="We are putting this list together." className="mt-10">
+                Awards and milestones will be added here soon.
               </EmptyState>
             )}
           </div>

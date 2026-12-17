@@ -127,7 +127,7 @@ export async function getHomeContent(): Promise<HomeContent> {
       .filter((s) => s.count > 0),
     productsIntro: `Designed, built and owned by Qtonz. ${FOCUS}`,
     productIcons: products.flatMap((p) => (p.logo?.type === "image" ? [{ name: p.name, icon: p.logo.src }] : [])),
-    introStatement: `Qtonz is a product-led technology company. ${FOCUS}`,
+    introStatement: `Qtonz builds its own products. ${FOCUS}`,
     partners: partners.map((p) => ({ name: p.name, logo: p.logo, isPlaceholder: p.isPlaceholder })),
     // real office photographs supplied by Qtonz
     infrastructure: [OFFICE.workAisle, OFFICE.loungeBooth, OFFICE.cafeteriaCounter],

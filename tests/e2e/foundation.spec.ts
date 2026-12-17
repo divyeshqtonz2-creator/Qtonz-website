@@ -19,7 +19,7 @@ test("no horizontal overflow on this viewport", async ({ page }) => {
 test("unknown route shows branded 404", async ({ page }) => {
   const res = await page.goto("/this-node-does-not-exist");
   expect(res?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: /lost in the ecosystem/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /this page isn’t here/i })).toBeVisible();
   await page.getByRole("link", { name: /back to home/i }).click();
   await expect(page).toHaveURL(/\/$/);
 });

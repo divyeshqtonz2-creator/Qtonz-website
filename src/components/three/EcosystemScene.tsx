@@ -26,7 +26,7 @@ import { MARK_NODES, markRingPath } from "@/components/three/markGeometry";
  *  - intro: nodes fly in and the ring draws itself
  *  - pointer: smoothed parallax, a light that follows the pointer, hover + click per node
  *  - scroll (`progress` 0→1): the object turns, recedes and the trail extends
- * Used by the homepage hero and the design-system demo.
+ * Not used by any page at the moment (kept for a future 3D scene).
  */
 export interface SceneMotion {
   /** 0 → 1 eased intro value (1 when the intro is disabled). */

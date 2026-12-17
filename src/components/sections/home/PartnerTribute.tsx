@@ -11,7 +11,7 @@ import { Logo } from "@/components/shared/Logo";
  */
 export function PartnerTribute({
   name,
-  eyebrow = "03 — Official partner",
+  eyebrow = "03 - Official partner",
   showLink = true,
 }: {
   name: string;

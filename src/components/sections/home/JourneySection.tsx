@@ -16,7 +16,7 @@ export function JourneySection({ milestones }: { milestones: MilestonePreview[] 
           id="journey-title"
           title="How we got here."
           layout="split"
-          intro="The milestones that shaped Qtonz, in order."
+          intro="From one person in 2012 to a team of 125+."
         />
       </div>
       <div className="mt-section-sm">

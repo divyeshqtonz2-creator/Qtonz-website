@@ -9,8 +9,8 @@ import { gsap, useGSAP } from "@/lib/motion/gsap";
 
 /**
  * Section 5 — infrastructure. A pinned scroll scene: a framed office photograph grows
- * until it fills the screen while the heading rises over it. On phones and with reduced
- * motion the photograph is simply full-bleed with the text on top (nothing is pinned).
+ * until it fills the screen while the heading rises over it, on every screen size. With
+ * reduced motion the photograph is simply full-bleed with the text on top.
  * Only approved, public-safe photographs are shown.
  */
 export function Infrastructure({ previews }: { previews: MediaItem[] }) {
@@ -24,8 +24,10 @@ export function Infrastructure({ previews }: { previews: MediaItem[] }) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        if (!stage.current || !frame.current) return;
+      mm.add({ motion: "(prefers-reduced-motion: no-preference)", narrow: "(max-width: 767.98px)" }, (ctx) => {
+        if (!ctx.conditions?.motion || !stage.current || !frame.current) return;
+        // a narrower frame on phones, so the starting photograph is not a sliver
+        const start = ctx.conditions.narrow ? "inset(20% 7% 26% 7% round 28px)" : "inset(18% 26% 18% 26% round 40px)";
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -34,15 +36,11 @@ export function Infrastructure({ previews }: { previews: MediaItem[] }) {
             end: "+=130%",
             pin: true,
             scrub: 0.5,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
-        tl.fromTo(
-          frame.current,
-          { clipPath: "inset(18% 26% 18% 26% round 40px)" },
-          { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1 },
-          0,
-        )
+        tl.fromTo(frame.current, { clipPath: start }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1 }, 0)
           .fromTo(photo.current, { scale: 1.3 }, { scale: 1, duration: 1 }, 0)
           .fromTo(copy.current, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.45 }, 0.5);
       });
@@ -67,7 +65,7 @@ export function Infrastructure({ previews }: { previews: MediaItem[] }) {
         <div ref={copy} className="relative z-10 container-site py-section-sm md:text-center">
           <p className="flex items-center gap-3 text-label-mono text-volt md:justify-center">
             <span aria-hidden className="size-1.5 rotate-45 bg-volt" />
-            04 — Infrastructure
+            04 - Infrastructure
           </p>
           <h2
             id="infra-title"

@@ -64,3 +64,10 @@ Requested by Qtonz. Products are shown on a phone that switches on and moves fro
 - **Why:** GitHub Pages serves files only: no Node server, no database, no API routes. All public content currently comes from typed files in `src/lib/content`, so nothing is lost.
 - **How:** `STATIC_EXPORT=true` switches `next.config.ts` to `output: "export"` with a base path and a pass-through image loader. Server-only routes are named `*.server.ts` (`api/health/route.server.ts`) so the export does not see them. Detail routes list their pages with `generateStaticParams`; raw asset URLs go through `withBasePath`.
 - **Consequences:** the placeholder-preview flag (`SHOW_PLACEHOLDER_CONTENT`) is read when the site is built, not at request time. The static site always builds with it off. On the static site the insights listing ignores query-string filters, the inquiry form validates but cannot store or send messages, and security headers from `next.config.ts` do not apply. The Control Center (admin, database, uploads, email) cannot run on GitHub Pages and will need a Node host.
+
+## D-054 - Scroll scenes run on every screen size (2026-12-17)
+
+- **Decision:** the pinned, scroll-driven scenes (products phone, infrastructure photo, company timeline, globe) and the leadership roster now run on phones and tablets exactly as on desktop. Reduced motion still turns them all off.
+- **Why:** Qtonz asked for the same animations on mobile as on desktop. This replaces the earlier choice (Stages 2 to 4, D-052) of simpler, unpinned versions on small screens.
+- **How:** each scene's GSAP `matchMedia` condition is now `(prefers-reduced-motion: no-preference)` only, with phone layouts sized to fit one screen (smaller phone, compact tabs, smaller globe, a horizontal timeline at all sizes, the leadership portrait pinned above the names). `ScrollTrigger.config({ ignoreMobileResize: true })` stops scenes jumping when the phone's address bar slides in or out; pins use `anticipatePin`.
+- **Trade-off:** on phones the page is longer (each pinned scene adds scroll distance), and the timeline scrolls sideways instead of being a vertical list.

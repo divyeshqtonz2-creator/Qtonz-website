@@ -13,11 +13,12 @@ import { cn } from "@/lib/utils/cn";
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 /**
- * Section 3 — Qtonz-owned products, shown on a phone. On desktop the stage is pinned:
+ * Section 3 - Qtonz-owned products, shown on a phone. The stage is pinned:
  * the phone rises and switches on, the mobile applications appear on its home screen,
  * then the screen swipes across to the games. The buttons beside the phone are real
- * tabs, so the same content is reachable without scrolling; on phones and with reduced
- * motion nothing is pinned and the tabs switch the screen. Every icon opens its product.
+ * tabs, so the same content is reachable without scrolling. The scene runs on every
+ * screen size; with reduced motion nothing is pinned and the tabs switch the screen.
+ * Every icon opens its product.
  */
 export function Products({ sections, intro }: { sections: ProductSectionPreview[]; intro: string }) {
   const root = useRef<HTMLElement>(null);
@@ -30,7 +31,7 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         const scope = root.current;
         if (!scope || !stage.current || !track.current || !count) return;
         const q = gsap.utils.selector(scope);
@@ -38,7 +39,14 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
         const starts: number[] = [];
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: stage.current, start: "top top", end: "+=320%", pin: true, scrub: 0.6 },
+          scrollTrigger: {
+            trigger: stage.current,
+            start: "top top",
+            end: "+=320%",
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+          },
           onUpdate: () => {
             const time = tl.time();
             const next = starts.reduce((a, s, i) => (time >= s ? i : a), 0);
@@ -139,20 +147,20 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
       {count ? (
         <div
           ref={stage}
-          className="container-site grid items-center gap-12 py-section-sm lg:min-h-svh lg:grid-cols-12 lg:gap-8 lg:py-16"
+          className="container-site grid min-h-svh content-center items-center gap-6 pt-20 pb-6 motion-reduce:py-section-sm lg:grid-cols-12 lg:gap-8 lg:py-16"
         >
           <div className="lg:col-span-6">
-            <p className="flex items-center gap-3 text-label-mono text-volt">
+            <p className="hidden items-center gap-3 text-label-mono text-volt lg:flex">
               <span aria-hidden className="size-1.5 rotate-45 bg-volt" />
               Now on screen
             </p>
-            <div className="relative mt-6 grid">
+            <div className="relative grid lg:mt-6">
               {sections.map((s, i) => (
                 <h3
                   key={s.name}
                   aria-hidden={i !== active}
                   className={cn(
-                    "col-start-1 row-start-1 font-display-wide text-[clamp(2.25rem,4.6vw,4.75rem)] leading-[0.95] font-semibold uppercase transition-[opacity,translate] duration-500 ease-expo motion-reduce:transition-none",
+                    "col-start-1 row-start-1 font-display-wide text-[clamp(1.6rem,4.6vw,4.75rem)] leading-[0.95] font-semibold uppercase transition-[opacity,translate] duration-500 ease-expo motion-reduce:transition-none",
                     i === active ? "opacity-100" : "pointer-events-none translate-y-6 opacity-0",
                   )}
                 >
@@ -160,7 +168,7 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
                 </h3>
               ))}
             </div>
-            <div role="tablist" aria-label="Product areas" className="mt-10 flex flex-wrap gap-3">
+            <div role="tablist" aria-label="Product areas" className="mt-4 flex flex-wrap gap-2 lg:mt-10 lg:gap-3">
               {sections.map((s, i) => (
                 <button
                   key={s.name}
@@ -171,7 +179,7 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
                   aria-controls={`products-panel-${slug(s.name)}`}
                   onClick={() => select(i)}
                   className={cn(
-                    "rounded-full border px-5 py-3 text-label-mono transition-colors duration-300",
+                    "rounded-full border px-4 py-2.5 text-label-mono text-[0.62rem] transition-colors duration-300 lg:px-5 lg:py-3 lg:text-[length:inherit]",
                     i === active
                       ? "border-volt bg-volt text-black"
                       : "border-line text-fog hover:border-volt hover:text-bone",
@@ -181,8 +189,10 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
                 </button>
               ))}
             </div>
-            <p className="mt-8 max-w-sm text-muted">Choose an icon on the phone to open that product.</p>
-            <div className="mt-10">
+            <p className="mt-8 hidden max-w-sm text-muted lg:block">
+              Choose an icon on the phone to open that product.
+            </p>
+            <div className="mt-10 hidden lg:block">
               <RouteButton href="/products" label="The products page" arrow magnetic size="lg">
                 All products
               </RouteButton>
@@ -195,7 +205,7 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
             />
             <div
               data-phone
-              className="relative mx-auto aspect-[9/19] h-[min(80svh,44rem)] max-w-full rounded-[3rem] border border-white/20 bg-[#0c0c0d] p-2.5 shadow-[0_40px_120px_-20px_rgb(255_106_0/0.45),inset_0_0_0_2px_rgb(255_255_255/0.04)] will-change-transform"
+              className="relative mx-auto aspect-[9/19] h-[min(60svh,44rem)] max-w-full rounded-[3rem] border border-white/20 bg-[#0c0c0d] p-2.5 shadow-[0_40px_120px_-20px_rgb(255_106_0/0.45),inset_0_0_0_2px_rgb(255_255_255/0.04)] will-change-transform lg:h-[min(80svh,44rem)]"
             >
               <span aria-hidden className="absolute top-28 -left-[3px] h-10 w-[3px] rounded-l bg-white/25" />
               <span aria-hidden className="absolute top-44 -left-[3px] h-16 w-[3px] rounded-l bg-white/25" />
@@ -218,14 +228,14 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
                       aria-labelledby={`products-tab-${slug(s.name)}`}
                       data-product-area={s.name}
                       inert={i !== active}
-                      className="flex h-full flex-col px-4 pt-14 pb-5"
+                      className="flex h-full flex-col px-3 pt-11 pb-4 lg:px-4 lg:pt-14 lg:pb-5"
                       style={{ width: `${100 / count}%` }}
                     >
                       <p className="text-center text-label-mono text-fog">{s.name}</p>
                       <ul
                         data-app-list
                         className={cn(
-                          "mt-5 grid min-h-0 flex-1 [scrollbar-width:none] content-start gap-x-3 gap-y-4 overflow-y-auto lg:overflow-y-hidden",
+                          "mt-4 grid min-h-0 flex-1 [scrollbar-width:none] content-start gap-x-2.5 gap-y-3 overflow-y-auto motion-safe:overflow-y-hidden lg:mt-5 lg:gap-x-3 lg:gap-y-4",
                           s.items.length > 8 ? "grid-cols-4" : "grid-cols-2 gap-x-5 gap-y-3 px-7",
                         )}
                       >
@@ -271,6 +281,13 @@ export function Products({ sections, intro }: { sections: ProductSectionPreview[
               </div>
             </div>
           </div>
+        </div>
+      ) : null}
+      {count ? (
+        <div className="container-site flex pt-4 pb-section-sm lg:hidden">
+          <RouteButton href="/products" label="The products page" arrow magnetic size="lg">
+            All products
+          </RouteButton>
         </div>
       ) : (
         <div className="container-site pb-section">

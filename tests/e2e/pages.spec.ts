@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGES: Array<[path: string, h1: RegExp, title: RegExp]> = [
   ["/products", /Products we own/i, /^Products · Qtonz/],
   ["/products/bible-tile-match", /Bible Tile Match/i, /^Bible Tile Match · Qtonz/],
-  ["/partners", /Connected with purpose/i, /^Partners · Qtonz/],
+  ["/partners", /The partner we build with/i, /^Partners · Qtonz/],
   ["/infrastructure", /The systems behind the work/i, /^Infrastructure · Qtonz/],
   ["/culture", /Life at Qtonz/i, /^Culture · Qtonz/],
   ["/leadership", /The people behind the vision/i, /^Leadership · Qtonz/],
@@ -56,7 +56,7 @@ test.describe("public pages", () => {
     for (const path of ["/products/nope", "/culture/nope", "/leadership/nope", "/insights/nope", "/nope"]) {
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(404);
-      await expect(page.getByRole("heading", { level: 1, name: "Lost in the ecosystem." })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "This page isn’t here." })).toBeVisible();
     }
     await page.getByRole("link", { name: "Back to home" }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -181,7 +181,7 @@ test.describe("about", () => {
   test("the story, the 2012 to 2021 timeline and the two branches", async ({ page }) => {
     await page.goto("/about");
     const main = page.locator("main");
-    await expect(main.getByText(/founded it as an IT company/)).toBeAttached();
+    await expect(main.getByText(/set it up as a one-person IT company/)).toBeAttached();
     await expect(main.getByRole("heading", { name: "Dare to Dream" })).toBeAttached();
     await expect(main.getByRole("heading", { name: "Incredible Expansion" })).toBeAttached();
     await expect(main.getByText("Rajkot, India", { exact: true }).first()).toBeAttached();

@@ -5,7 +5,6 @@
  */
 export const BUILT_ROUTES: readonly string[] = [
   "/",
-  "/design-system",
   "/products",
   "/products/",
   "/partners",

@@ -20,7 +20,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number }> = [
 /**
  * Sitemap: the public pages plus every PUBLISHED record. Sample / placeholder records
  * are excluded (they are also `noindex`), as are the legal pages until approved text
- * exists and the internal design-system page.
+ * exists.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, events, leaders, articles] = await Promise.all([

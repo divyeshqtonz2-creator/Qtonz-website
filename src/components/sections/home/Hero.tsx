@@ -77,6 +77,14 @@ export function Hero({ icons }: { icons: Array<{ name: string; icon: string }> }
         window.addEventListener("pointermove", move);
         return () => window.removeEventListener("pointermove", move);
       });
+      // touch screens have no pointer to follow: the runway sways slowly on its own
+      mm.add("(hover: none), (pointer: coarse)", () => {
+        gsap.fromTo(
+          lean.current,
+          { rotateZ: -10, xPercent: 2 },
+          { rotateZ: -5, xPercent: -2, duration: 4.5, ease: "sine.inOut", repeat: -1, yoyo: true },
+        );
+      });
     },
     { scope: root, dependencies: [reduced] },
   );
@@ -162,7 +170,7 @@ export function Hero({ icons }: { icons: Array<{ name: string; icon: string }> }
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button arrow magnetic cursor="Explore" onClick={() => scrollToTarget("#intro")}>
-              Explore the ecosystem
+              Explore our work
             </Button>
             <Button
               variant="secondary"
@@ -177,7 +185,7 @@ export function Hero({ icons }: { icons: Array<{ name: string; icon: string }> }
 
       {/* Section shortcuts (large screens) */}
       <nav
-        aria-label="Explore the ecosystem"
+        aria-label="Explore our work"
         className="absolute right-gutter bottom-8 left-gutter hidden justify-center lg:flex"
       >
         <ul className="flex items-center gap-1 rounded-full border border-line bg-black/75 px-2 py-1.5 backdrop-blur-md">

@@ -27,7 +27,6 @@ src/
   app/
     layout.tsx       root: fonts, metadata, viewport                            ✅
     error.tsx · global-error.tsx · not-found.tsx · loading.tsx                  ✅
-    (public)/design-system  living design-system demo (noindex)                ✅
     (public)/        layout (SiteShell) + pages: products/[slug], partners,     ✅ shell · ⏳ pages
                      infrastructure, culture/[slug], leadership/[slug],
                      insights/[slug], about, contact, legal/*

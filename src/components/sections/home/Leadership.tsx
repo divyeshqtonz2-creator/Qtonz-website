@@ -22,15 +22,15 @@ function Portrait({ media, sizes, className }: { media: MediaItem; sizes: string
 }
 
 /**
- * Section 7 — board and senior leadership as a scroll-driven roster. On large screens
- * the names run down the left in giant type while one tall portrait stays in view on the
- * right and changes to whoever is in focus (by scrolling, hovering or keyboard focus).
- * On phones each person is a full portrait card. Approved photographs only.
+ * Section 7 - board and senior leadership as a scroll-driven roster: the names run down
+ * the page in giant type while one portrait stays in view (beside them on large screens,
+ * pinned above them on phones) and changes to whoever is in focus (by scrolling,
+ * hovering or keyboard focus). Approved photographs only.
  */
 export function Leadership({
   leaders,
   id = "leadership",
-  eyebrow = "06 — Leadership",
+  eyebrow = "06 - Leadership",
   heading = "The people behind the vision.",
   showLink = true,
 }: {
@@ -48,12 +48,14 @@ export function Leadership({
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
+      // on phones the portrait sits above the names, so the focus line is lower
+      mm.add({ wide: "(min-width: 1024px)", narrow: "(max-width: 1023.98px)" }, (ctx) => {
+        const line = ctx.conditions?.wide ? "55%" : "78%";
         gsap.utils.toArray<HTMLElement>("[data-leader-row]").forEach((row, i) => {
           ScrollTrigger.create({
             trigger: row,
-            start: "top 55%",
-            end: "bottom 55%",
+            start: `top ${line}`,
+            end: `bottom ${line}`,
             onToggle: (self) => {
               if (self.isActive) setActive(i);
             },
@@ -69,7 +71,7 @@ export function Leadership({
       ref={root}
       id={id}
       aria-labelledby={`${id}-title`}
-      className="theme-dark relative isolate bg-void py-section"
+      className="theme-dark relative isolate overflow-x-clip bg-void py-section"
     >
       <div className="container-site">
         <p className="flex items-center gap-3 text-label-mono text-volt">
@@ -86,8 +88,8 @@ export function Leadership({
         </KineticText>
 
         {leaders.length && current ? (
-          <div className="mt-section-sm grid gap-10 lg:grid-cols-12">
-            <ul aria-label="Leadership" className="flex flex-col gap-10 lg:col-span-7 lg:gap-0">
+          <div className="mt-section-sm grid gap-0 lg:grid-cols-12 lg:gap-10">
+            <ul aria-label="Leadership" className="flex flex-col lg:col-span-7">
               {leaders.map((l, i) => (
                 <li
                   key={l.href}
@@ -95,7 +97,7 @@ export function Leadership({
                   data-active={active === i}
                   onPointerEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
-                  className="lg:flex lg:min-h-[44vh] lg:items-center lg:border-t lg:border-line"
+                  className="flex min-h-[30svh] items-center border-t border-line lg:min-h-[44vh]"
                 >
                   <RouteLink
                     href={l.href}
@@ -103,28 +105,21 @@ export function Leadership({
                     cursor="View profile"
                     className="group block w-full text-left"
                   >
-                    <span className="relative mb-6 block aspect-[4/5] overflow-hidden rounded-3xl bg-raised lg:hidden">
-                      <Portrait media={l.photo} sizes="92vw" />
-                      <span
-                        aria-hidden
-                        className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.75),transparent_45%)]"
-                      />
-                    </span>
                     <span
                       className={cn(
                         "block transition-[opacity,translate] duration-700 ease-expo",
-                        active === i ? "lg:translate-x-6" : "lg:opacity-25",
+                        active === i ? "translate-x-3 lg:translate-x-6" : "opacity-25",
                       )}
                     >
                       <span
                         className={cn(
                           "block text-label-mono transition-colors duration-500",
-                          active === i ? "text-volt" : "text-volt lg:text-muted",
+                          active === i ? "text-volt" : "text-muted",
                         )}
                       >
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className="mt-3 block font-display-wide text-[clamp(2.1rem,4.6vw,5rem)] leading-[0.92] font-semibold tracking-[-0.03em] uppercase">
+                      <span className="mt-3 block font-display-wide text-[clamp(1.9rem,4.6vw,5rem)] leading-[0.92] font-semibold tracking-[-0.03em] uppercase">
                         {l.name}
                       </span>
                       <span className="mt-4 flex items-center gap-3 text-lead text-muted">
@@ -137,9 +132,13 @@ export function Leadership({
               ))}
             </ul>
 
-            {/* one portrait stays in view and follows the roster (large screens) */}
-            <div aria-hidden className="hidden lg:col-span-5 lg:block">
-              <div className="sticky top-[13vh] h-[74vh]">
+            {/* one portrait stays in view and follows the roster */}
+            <div
+              aria-hidden
+              data-leader-portrait
+              className="sticky top-[4.75rem] z-10 order-first -mx-gutter bg-void px-gutter pb-4 lg:static lg:order-none lg:col-span-5 lg:mx-0 lg:bg-transparent lg:p-0"
+            >
+              <div className="relative mx-auto h-[44svh] max-w-[30rem] lg:sticky lg:top-[13vh] lg:h-[74vh] lg:max-w-none">
                 <span className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(255_106_0/0.35),transparent)] blur-2xl" />
                 <div className="relative size-full overflow-hidden rounded-[2rem] bg-raised">
                   {leaders.map((l, i) => (
@@ -150,11 +149,11 @@ export function Leadership({
                         active === i ? "scale-100 opacity-100" : "scale-110 opacity-0",
                       )}
                     >
-                      <Portrait media={l.photo} sizes="40vw" />
+                      <Portrait media={l.photo} sizes="(min-width: 1024px) 40vw, 92vw" />
                     </div>
                   ))}
                   <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.8),transparent_40%)]" />
-                  <div className="absolute inset-x-0 bottom-0 p-7">
+                  <div className="absolute inset-x-0 bottom-0 p-5 lg:p-7">
                     <p className="flex items-center justify-between text-label-mono text-fog">
                       <span className="text-volt">{current.role}</span>
                       <span>

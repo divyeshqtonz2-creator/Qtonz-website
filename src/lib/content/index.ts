@@ -166,13 +166,13 @@ export async function getAbout(): Promise<AboutContent> {
   const s = preview ? sampleAbout() : { story: [], achievements: [], facts: [] };
   return {
     story: [
-      "Qtonz began in 2012, when Piyush Kasundra founded it as an IT company.",
+      "Qtonz started in 2012, when Piyush Kasundra set it up as a one-person IT company.",
       FOCUS,
-      "Our headquarters, Qtonz Infosoft Pvt. Ltd., is in Rajkot, India. Our second main branch, Qtonz Technology Global, is in Hanoi, Vietnam.",
+      "Our headquarters, Qtonz Infosoft Pvt. Ltd., is in Rajkot, India, and our second branch, Qtonz Technology Global, is in Hanoi, Vietnam.",
     ],
     storyIsPlaceholder: false,
     philosophy: [
-      { title: BRAND.tagline, text: "The official Qtonz tagline." },
+      { title: BRAND.tagline, text: "The line we work by." },
       ...(preview
         ? [
             {
