@@ -54,10 +54,7 @@ function PhotoViewer({ area }: { area: InfrastructureArea }) {
           {String(photo + 1).padStart(2, "0")} / {String(media.length).padStart(2, "0")}
         </span>
       </p>
-      <ul
-        className="mt-5 flex [scrollbar-width:thin] gap-3 overflow-x-auto p-1 pb-2"
-        aria-label={`${area.name} photographs`}
-      >
+      <ul className="mt-5 flex gap-3 overflow-x-auto p-1 pb-2" aria-label={`${area.name} photographs`}>
         {media.map((m, i) => (
           <li key={i} className="w-24 shrink-0 md:w-28">
             <button

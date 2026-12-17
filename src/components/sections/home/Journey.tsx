@@ -56,7 +56,7 @@ export function JourneyTimeline({ milestones }: { milestones: MilestonePreview[]
           Keep scrolling <span className="h-px w-12 bg-volt" />
         </span>
       </p>
-      <div ref={viewport} className="[scrollbar-width:thin] overflow-x-auto">
+      <div ref={viewport} className="overflow-x-auto">
         <ol ref={track} className="relative flex w-max flex-row px-gutter pt-10 pr-[12vw] lg:pr-[30vw]">
           <span ref={line} aria-hidden className="absolute top-10 right-0 left-0 h-px origin-left bg-volt/60" />
           {milestones.map((m, i) => (

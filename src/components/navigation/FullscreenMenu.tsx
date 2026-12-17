@@ -38,7 +38,7 @@ function Preview({ href, active }: { href: string; active: boolean }) {
       {p && "src" in p ? (
         <Image src={p.src} alt="" fill sizes="(min-width: 1024px) 36vw, 1px" className="object-cover" />
       ) : p ? (
-        <div className="grid size-full grid-cols-3 content-center gap-4 bg-[radial-gradient(80%_60%_at_50%_40%,rgb(255_106_0/0.35),transparent_70%)] p-10">
+        <div className="grid size-full grid-cols-3 content-start gap-4 bg-[radial-gradient(80%_60%_at_50%_40%,rgb(255_106_0/0.35),transparent_70%)] px-10 pt-12 pb-32">
           {p.icons.map((icon) => (
             <span key={icon} className="relative aspect-square overflow-hidden rounded-[24%] shadow-deep">
               <Image src={icon} alt="" fill sizes="120px" className="object-cover" />
@@ -164,11 +164,11 @@ export function FullscreenMenu({
       className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
     >
       <div data-menu-curtain aria-hidden className="absolute inset-0 bg-volt" />
-      <div data-menu-panel className="theme-dark absolute inset-0 overflow-y-auto bg-void text-bone">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-1/3 -right-1/4 size-[70vmax] rounded-full bg-[radial-gradient(closest-side,rgb(255_106_0/0.22),transparent)]"
-        />
+      <div data-menu-panel className="theme-dark absolute inset-0 overflow-x-hidden overflow-y-auto bg-void text-bone">
+        {/* the glow is clipped to the screen so it never makes the menu scroll */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <span className="absolute -top-1/3 -right-1/4 size-[70vmax] rounded-full bg-[radial-gradient(closest-side,rgb(255_106_0/0.22),transparent)]" />
+        </span>
         <div className="relative flex min-h-dvh flex-col px-3 pt-3 md:px-5 md:pt-4">
           {/* same place and shape as the header bar, so the close button sits where "Menu" was */}
           <div className="mx-auto flex h-14 w-full max-w-[112rem] items-center justify-between rounded-full border border-white/10 pr-1.5 pl-4 md:h-16 md:pr-2 md:pl-6">
@@ -195,7 +195,7 @@ export function FullscreenMenu({
             </button>
           </div>
 
-          <div className="container-site grid flex-1 items-center gap-10 py-6 md:py-8 lg:grid-cols-12">
+          <div className="container-site grid flex-1 items-center gap-10 py-5 lg:grid-cols-12 [@media(min-height:800px)]:md:py-8">
             <nav aria-label="Primary" className="lg:col-span-7">
               <ul className="flex flex-col">
                 {PRIMARY_NAV.map((item, i) => {
@@ -208,7 +208,7 @@ export function FullscreenMenu({
                       </span>
                       <span
                         className={cn(
-                          "menu-label min-w-0 flex-1 font-display-wide text-[clamp(1.55rem,min(3.3vw,4.6vh),3.4rem)] leading-[1] font-semibold tracking-[-0.02em] uppercase transition-[translate,color] duration-500 ease-expo",
+                          "menu-label min-w-0 flex-1 font-display-wide text-[clamp(1.5rem,min(3.3vw,4.2vh),3.4rem)] leading-[1] font-semibold tracking-[-0.02em] uppercase transition-[translate,color] duration-500 ease-expo",
                           here && "text-volt",
                         )}
                       >

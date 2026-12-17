@@ -409,3 +409,8 @@ Requested by Qtonz. Infrastructure was deliberately left untouched (Qtonz has a 
 - **Footer:** four even columns on large screens (brand, Explore, Contact, Follow us), two on tablets, one on phones, with the same heading style and spacing in each. The bottom row is copyright, legal links and back to top. The duplicate "Contact Qtonz" link was dropped (Contact is in Explore and in the header).
 - **Design-system page removed** at Qtonz's request: the page, its demo components, its footer link and its route are gone; `/design-system` is now a 404. Its menu, reduced-motion and cursor tests moved to `tests/e2e/site.spec.ts`; tests that only exercised demo widgets were dropped. The 3D components in `src/components/three` are no longer used by any page.
 - **Menu fixes:** closing the menu right after opening it, or the page changing while it closes, could leave it open; both are fixed.
+
+### Addendum - custom scrollbar, menu scrolling fixed (2026-12-17)
+
+- **Scrollbar:** a slim orange thumb on a black track across the whole site (page, menu, galleries, timeline). Firefox gets the same colours through `scrollbar-color`.
+- **Menu:** the orange glow behind the menu stuck out past the screen and made the menu scroll sideways and down; it is now clipped. Entries are slightly smaller on short screens so the menu fits without scrolling. The product icons in the menu preview no longer touch its caption.

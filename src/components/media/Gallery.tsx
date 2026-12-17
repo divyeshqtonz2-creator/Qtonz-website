@@ -93,7 +93,7 @@ export function Gallery({
           role="region"
           aria-label={`${label} (scroll horizontally)`}
           tabIndex={0}
-          className="-mx-gutter flex snap-x snap-mandatory [scrollbar-width:thin] gap-5 overflow-x-auto px-gutter pb-4"
+          className="-mx-gutter flex snap-x snap-mandatory gap-5 overflow-x-auto px-gutter pb-4"
         >
           {items.map((m, i) => (
             <div key={i} className="w-[78vw] shrink-0 snap-start sm:w-[46vw] lg:w-[32vw]">
